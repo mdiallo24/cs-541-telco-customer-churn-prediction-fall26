@@ -1,0 +1,195 @@
+{
+  "model_bundle": "churn_training_1e760e5f70ce46d48100dbe20ca9cfc4.joblib",
+  "dataset_sha256": "88be4b93fbe0cc83421af1c503794c97c342eca914c1576db7c276e61d61358a",
+  "scikit_learn_version": "1.8.0",
+  "training_records": 5634,
+  "test_size": 0.2,
+  "random_state": 42,
+  "cv_folds": 5,
+  "positive_class": 1,
+  "selection_metric": "mean churn F1 at the classifier's default decision rule",
+  "oof_false_alert_cap": 0.2,
+  "models": {
+    "logistic_regression": {
+      "selected_params": {
+        "model__C": 10.0
+      },
+      "mean_cv_f1": 0.5965466878108193,
+      "mean_cv_roc_auc": 0.8463219884627117,
+      "threshold": 0.3452743572482195,
+      "oof_churn_recall": 0.7244147157190636,
+      "oof_false_alert_rate": 0.1995651123459773,
+      "candidates": [
+        {
+          "params": {
+            "model__C": 0.01
+          },
+          "mean_f1": 0.5806996421596642,
+          "std_f1": 0.027488740209802586,
+          "mean_roc_auc": 0.8435375657380856,
+          "std_roc_auc": 0.011080500206241732
+        },
+        {
+          "params": {
+            "model__C": 0.1
+          },
+          "mean_f1": 0.5894287676022271,
+          "std_f1": 0.028128397994530197,
+          "mean_roc_auc": 0.8454579216763121,
+          "std_roc_auc": 0.01194542706119359
+        },
+        {
+          "params": {
+            "model__C": 1.0
+          },
+          "mean_f1": 0.5929972462510402,
+          "std_f1": 0.029759328963717836,
+          "mean_roc_auc": 0.846128002903009,
+          "std_roc_auc": 0.01251188902211612
+        },
+        {
+          "params": {
+            "model__C": 10.0
+          },
+          "mean_f1": 0.5965466878108193,
+          "std_f1": 0.02937827781657109,
+          "mean_roc_auc": 0.8463219884627117,
+          "std_roc_auc": 0.012738647793753473
+        }
+      ]
+    },
+    "decision_tree": {
+      "selected_params": {
+        "model__max_depth": 2,
+        "model__min_samples_leaf": 25
+      },
+      "mean_cv_f1": 0.5872866321750498,
+      "mean_cv_roc_auc": 0.7913092266481426,
+      "threshold": 0.5427960057061341,
+      "oof_churn_recall": 0.6287625418060201,
+      "oof_false_alert_rate": 0.18531046146412178,
+      "candidates": [
+        {
+          "params": {
+            "model__max_depth": 2,
+            "model__min_samples_leaf": 25
+          },
+          "mean_f1": 0.5872866321750498,
+          "std_f1": 0.010707522291283026,
+          "mean_roc_auc": 0.7913092266481426,
+          "std_roc_auc": 0.007165924686278984
+        },
+        {
+          "params": {
+            "model__max_depth": 2,
+            "model__min_samples_leaf": 50
+          },
+          "mean_f1": 0.5872866321750498,
+          "std_f1": 0.010707522291283026,
+          "mean_roc_auc": 0.7913092266481426,
+          "std_roc_auc": 0.007165924686278984
+        },
+        {
+          "params": {
+            "model__max_depth": 2,
+            "model__min_samples_leaf": 100
+          },
+          "mean_f1": 0.5872866321750498,
+          "std_f1": 0.010707522291283026,
+          "mean_roc_auc": 0.7913092266481426,
+          "std_roc_auc": 0.007165924686278984
+        },
+        {
+          "params": {
+            "model__max_depth": 3,
+            "model__min_samples_leaf": 25
+          },
+          "mean_f1": 0.47795551728917046,
+          "std_f1": 0.02160677283329105,
+          "mean_roc_auc": 0.8160429134916715,
+          "std_roc_auc": 0.006981665925786182
+        },
+        {
+          "params": {
+            "model__max_depth": 3,
+            "model__min_samples_leaf": 50
+          },
+          "mean_f1": 0.47795551728917046,
+          "std_f1": 0.02160677283329105,
+          "mean_roc_auc": 0.8160429134916715,
+          "std_roc_auc": 0.006981665925786182
+        },
+        {
+          "params": {
+            "model__max_depth": 3,
+            "model__min_samples_leaf": 100
+          },
+          "mean_f1": 0.47795551728917046,
+          "std_f1": 0.02160677283329105,
+          "mean_roc_auc": 0.8160429134916715,
+          "std_roc_auc": 0.006981665925786182
+        },
+        {
+          "params": {
+            "model__max_depth": 4,
+            "model__min_samples_leaf": 25
+          },
+          "mean_f1": 0.5392031578703785,
+          "std_f1": 0.019963507627358427,
+          "mean_roc_auc": 0.8266243937664314,
+          "std_roc_auc": 0.009301670635829378
+        },
+        {
+          "params": {
+            "model__max_depth": 4,
+            "model__min_samples_leaf": 50
+          },
+          "mean_f1": 0.5392031578703785,
+          "std_f1": 0.019963507627358427,
+          "mean_roc_auc": 0.8268466568595946,
+          "std_roc_auc": 0.009318376556460142
+        },
+        {
+          "params": {
+            "model__max_depth": 4,
+            "model__min_samples_leaf": 100
+          },
+          "mean_f1": 0.5392031578703785,
+          "std_f1": 0.019963507627358427,
+          "mean_roc_auc": 0.8274892493502704,
+          "std_roc_auc": 0.009046850934320007
+        },
+        {
+          "params": {
+            "model__max_depth": 5,
+            "model__min_samples_leaf": 25
+          },
+          "mean_f1": 0.5516961316400467,
+          "std_f1": 0.027563857882438023,
+          "mean_roc_auc": 0.8282393712939585,
+          "std_roc_auc": 0.011711391004657299
+        },
+        {
+          "params": {
+            "model__max_depth": 5,
+            "model__min_samples_leaf": 50
+          },
+          "mean_f1": 0.5673428491617051,
+          "std_f1": 0.02001194116778392,
+          "mean_roc_auc": 0.8299505786901298,
+          "std_roc_auc": 0.011156235284371327
+        },
+        {
+          "params": {
+            "model__max_depth": 5,
+            "model__min_samples_leaf": 100
+          },
+          "mean_f1": 0.5707718836250756,
+          "std_f1": 0.021467722454907818,
+          "mean_roc_auc": 0.8316608068052694,
+          "std_roc_auc": 0.011225836068483286
+        }
+      ]
+    }
+  }
+}

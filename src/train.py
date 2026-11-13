@@ -1,1 +1,190 @@
-"""Train and tune logistic regression and decision tree classifiers."""
+"""Tune and save both churn classifiers using the training partition."""
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+from tempfile import NamedTemporaryFile
+from uuid import uuid4
+
+import joblib
+import numpy as np
+import pandas as pd
+import sklearn
+from sklearn.base import clone
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import roc_curve
+from sklearn.model_selection import GridSearchCV, StratifiedKFold, cross_val_predict
+from sklearn.pipeline import Pipeline
+from sklearn.tree import DecisionTreeClassifier
+
+from src.data_loader import CHURN_LABELS, DATA_PATH, load_churn_data
+from src.preprocessing import RANDOM_STATE, TEST_SIZE, build_preprocessor, split_churn_data
+
+CV_FOLDS = 5
+FALSE_ALERT_CAP = 0.20
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
+
+# ========= Select the optimal threshold for a given false alert cap. =========
+
+def select_threshold(
+    labels: pd.Series, probabilities: np.ndarray, *, false_alert_cap: float
+) -> dict[str, float]:
+    """Maximize recall within the false-alert cap for flags scored >= threshold."""
+    false_alert_rates, recalls, thresholds = roc_curve(
+        labels, probabilities, drop_intermediate=False
+    )
+    eligible = np.flatnonzero(false_alert_rates <= false_alert_cap)
+    # Break recall ties by choosing fewer false alerts, then the higher threshold.
+    index = max(eligible, key=lambda i: (
+        recalls[i], -false_alert_rates[i], thresholds[i]))
+    threshold = thresholds[index]
+    if np.isposinf(threshold):
+        threshold = np.nextafter(1.0, np.inf)
+    return {
+        "threshold": float(threshold),
+        "oof_churn_recall": float(recalls[index]),
+        "oof_false_alert_rate": float(false_alert_rates[index]),
+    }
+
+
+# ========= Train both classifiers and return the fitted pipelines and cross-validation results. =========
+
+def train_models(
+    X_train: pd.DataFrame, y_train: pd.Series
+) -> tuple[dict[str, Pipeline], dict]:
+    """Tune, choose flagging thresholds and refit on the supplied training rows."""
+    cv = StratifiedKFold(n_splits=CV_FOLDS, shuffle=True,
+                         random_state=RANDOM_STATE)
+    folds = list(cv.split(X_train, y_train))
+    specifications = {
+        "logistic_regression": (
+            LogisticRegression(solver="lbfgs", max_iter=1000,
+                               random_state=RANDOM_STATE),
+            True,
+            {"model__C": [0.01, 0.1, 1.0, 10.0]},
+        ),
+        "decision_tree": (
+            DecisionTreeClassifier(random_state=RANDOM_STATE),
+            False,
+            {"model__max_depth": [2, 3, 4, 5],
+                "model__min_samples_leaf": [25, 50, 100]},
+        ),
+    }
+
+    pipelines = {}
+    results = {}
+    for name, (model, scale_numeric, grid) in specifications.items():
+        pipeline = Pipeline(
+            [("preprocess", build_preprocessor(
+                scale_numeric=scale_numeric)), ("model", model)]
+        )
+        search = GridSearchCV(
+            pipeline, grid, cv=folds,
+            scoring={"f1": "f1", "roc_auc": "roc_auc"},
+            refit="f1", error_score="raise",
+        )
+        search.fit(X_train, y_train)
+        selected = search.best_estimator_
+        oof_probabilities = cross_val_predict(
+            clone(selected), X_train, y_train, cv=folds, method="predict_proba"
+        )[:, list(selected.classes_).index(CHURN_LABELS["Yes"])]
+        cv_results = search.cv_results_
+        candidates = [
+            {
+                "params": params,
+                "mean_f1": float(cv_results["mean_test_f1"][i]),
+                "std_f1": float(cv_results["std_test_f1"][i]),
+                "mean_roc_auc": float(cv_results["mean_test_roc_auc"][i]),
+                "std_roc_auc": float(cv_results["std_test_roc_auc"][i]),
+            }
+            for i, params in enumerate(cv_results["params"])
+        ]
+        pipelines[name] = selected
+        results[name] = {
+            "selected_params": search.best_params_,
+            "mean_cv_f1": float(search.best_score_),
+            "mean_cv_roc_auc": candidates[search.best_index_]["mean_roc_auc"],
+            **select_threshold(y_train, oof_probabilities, false_alert_cap=FALSE_ALERT_CAP),
+            "candidates": candidates,
+        }
+
+    return pipelines, results
+
+
+# ======== Run the training and save a uniquely named model bundle and report. =========
+
+def run_training(
+    data_path: Path, models_dir: Path, results_dir: Path
+) -> tuple[Path, dict]:
+    """Publish a report referencing a complete, uniquely named model bundle."""
+    with data_path.open("rb") as dataset:
+        dataset_hash = hashlib.file_digest(dataset, "sha256").hexdigest()
+    X_train, _, y_train, _ = split_churn_data(load_churn_data(data_path))
+    with data_path.open("rb") as dataset:
+        if hashlib.file_digest(dataset, "sha256").hexdigest() != dataset_hash:
+            raise ValueError(
+                "The dataset changed while it was being read. Run training again.")
+    pipelines, model_results = train_models(X_train, y_train)
+
+    models_dir.mkdir(parents=True, exist_ok=True)
+    results_dir.mkdir(parents=True, exist_ok=True)
+    bundle_path = models_dir / f"churn_training_{uuid4().hex}.joblib"
+    report_path = results_dir / "training_cv.json"
+    report = {
+        "model_bundle": bundle_path.name,
+        "dataset_sha256": dataset_hash,
+        "scikit_learn_version": sklearn.__version__,
+        "training_records": len(y_train),
+        "test_size": TEST_SIZE,
+        "random_state": RANDOM_STATE,
+        "cv_folds": CV_FOLDS,
+        "positive_class": CHURN_LABELS["Yes"],
+        "selection_metric": "mean churn F1 at the classifier's default decision rule",
+        "oof_false_alert_cap": FALSE_ALERT_CAP,
+        "models": model_results,
+    }
+    staged_report = None
+    try:
+        joblib.dump({"report": report, "pipelines": pipelines},
+                    bundle_path, compress=3)
+        with NamedTemporaryFile(mode="w", encoding="utf-8", dir=results_dir, delete=False) as file:
+            staged_report = Path(file.name)
+            json.dump(report, file, indent=2, allow_nan=False)
+            file.write("\n")
+        staged_report.replace(report_path)
+    except Exception:
+        bundle_path.unlink(missing_ok=True)
+        if staged_report is not None:
+            staged_report.unlink(missing_ok=True)
+        raise
+
+    return report_path, report
+
+
+# ======================== Command-line interface to run the training. ========================
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--data", type=Path, default=DATA_PATH)
+    parser.add_argument("--models-dir", type=Path,
+                        default=PROJECT_ROOT / "models")
+    parser.add_argument("--results-dir", type=Path,
+                        default=PROJECT_ROOT / "reports/results")
+    args = parser.parse_args()
+    report_path, report = run_training(
+        args.data, args.models_dir, args.results_dir)
+    print(f"Training rows: {report['training_records']:,}")
+    for name, result in report["models"].items():
+        print(
+            f"{name}: CV F1 {result['mean_cv_f1']:.3f}, "
+            f"threshold {result['threshold']:.6f}, "
+            f"out-of-fold recall {result['oof_churn_recall']:.2%}, "
+            f"false-alert rate {result['oof_false_alert_rate']:.2%}"
+        )
+    print(f"Saved model bundle: {args.models_dir / report['model_bundle']}")
+    print(f"Saved cross-validation report: {report_path}")
+
+
+if __name__ == "__main__":
+    main()

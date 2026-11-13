@@ -10,7 +10,7 @@ This project uses supervised learning to predict which telecommunications custom
 
 **Research question**
 
-Can regularized logistic regression identify enough at-risk customers to support targeted retention outreach, or does a shallow decision tree catch more churners at a similar false-alert rate?
+If a retention team can contact up to 20% of eligible customers, does regularized logistic regression or a shallow decision tree identify more actual churners? The 20% outreach budget is a proposed experimental assumption.
 
 - **Regularized logistic regression** provides coefficients that can help explain how features relate to churn.
 - **A shallow decision tree** can capture nonlinear relationships and interactions through readable decision rules.
@@ -19,7 +19,7 @@ Retention teams can use risk flags to prioritize outreach. Missed churners lose 
 
 ## Current status
 
-Week 1 data preparation is implemented. The repository includes the raw dataset, a validated loader, a reproducible stratified split, model-specific preprocessing, and a runnable exploratory analysis notebook. Model training, evaluation, and prediction are planned for Weeks 2 and 3.
+Data preparation and model training are implemented. The exploratory notebook audits the data and checks preprocessing. The training command tunes both classifiers, selects flagging thresholds, and saves the fitted pipelines. Held-out evaluation is planned for Week 3.
 
 ## How to run the project
 
@@ -85,9 +85,26 @@ print(sys.executable)
 
 The path should point inside the project's `.venv`. In the browser, choose **Run → Run All Cells**. In VS Code, click **Run All** in the notebook toolbar.
 
-You should see the data audit, a training-set churn chart, and the stratified split of **5,634 training records** (1,495 churners) and **1,409 held-out records** (374 churners). The last cell checks preprocessing for logistic regression and the decision tree. This is the current runnable workflow. Model training and evaluation are planned for later stages.
+You should see the data audit, a training-set churn chart, and the stratified split of **5,634 training records** (1,495 churners) and **1,409 held-out records** (374 churners). The last cell checks preprocessing for logistic regression and the decision tree.
 
-### 4. Run the tests
+### 4. Train and tune both models
+
+With `.venv` active, run from the project root:
+
+```bash
+python -m src.train
+```
+
+Both models use the same five stratified folds. The search chooses hyperparameters by mean churn F1 at the classifier's default decision rule. Preprocessing is fitted inside each fold. For each selected configuration, the training command uses out-of-fold probabilities to maximize churn recall subject to a **20% false-alert cap**. The cap is a shared experimental setting. Tree probabilities can tie, so the two models can end up below the cap by different amounts. The scores guide model development. Final performance will be measured on the reserved test set.
+
+The command refits both selected pipelines on the full training partition and saves:
+
+- `models/churn_training_<run-id>.joblib` with both fitted pipelines and their exact thresholds.
+- `reports/results/training_cv.json` with the bundle name, dataset fingerprint, split settings, candidate scores, and out-of-fold threshold metrics.
+
+Run the command again to regenerate the models. Each run writes a new bundle, and the report points to the latest completed run.
+
+### 5. Run the tests
 
 Stop Jupyter with `Ctrl+C`, or open a second terminal in the repository folder and activate `.venv` there. Then run:
 
@@ -128,25 +145,54 @@ An always-stay majority-class baseline has **73.46% accuracy and 0% churn recall
 ├── src/
 │   ├── data_loader.py                 # Load and validate data
 │   ├── preprocessing.py               # Build feature preprocessing pipelines
-│   ├── train.py                       # Planned model training
+│   ├── train.py                       # Train and tune both classifiers
 │   ├── evaluate.py                    # Planned held-out evaluation
 │   └── predict.py                     # Planned customer scoring
-├── models/                            # Intended destination for saved models
+├── models/                            # Saved model bundles
 ├── reports/
 │   ├── figures/                       # Intended destination for plots
-│   └── results/                       # Intended destination for metrics
-├── tests/                             # Data validation and preprocessing tests
+│   └── results/                       # Training reports and future test metrics
+├── tests/                             # Data preparation and model training tests
 ├── requirements.txt
 └── README.md
 ```
+
+## Related churn studies
+
+- **Neslin et al. (2006)** compared churn models using submissions from researchers and practitioners on wireless-carrier data with two validation datasets. Their study motivates evaluating both classifiers on the same held-out customers. [*Journal of Marketing Research*](https://doi.org/10.1509/jmkr.43.2.204)
+- **Verbeke et al. (2012)** benchmarked churn models across 11 telecom datasets using statistical and profit-based measures. Their study motivates evaluating which customers each model would prioritize under limited outreach capacity. [*European Journal of Operational Research*](https://doi.org/10.1016/j.ejor.2011.09.031)
+
+The final report and presentation will compare those studies' data and evaluation methods with our single-dataset experiment, which compares regularized logistic regression and a shallow decision tree at a fixed outreach budget.
+
+## Proposal feedback and Week 3 follow-up
+
+**Proposal slides and write-up grade** · 9/10
+
+**Feedback from Professor Zining Zhu** · November 13, 2026 at 4:31 p.m.
+
+> The proposal defines a clear applied problem, identifies retention teams as stakeholders, and describes a reproducible model comparison. The slides and proposal explicitly supply a solution and standard predictive metrics. Existing approaches are mostly textbook descriptions though.
+>
+> **Recommendations to improve this project:**
+>
+> - Add related churn studies and choose a practical operating point, such as recall at an outreach budget.
+> - Report calibration or cost tradeoffs and distinguish feature associations from causes or effective interventions.
+
+### Planned follow-up
+
+- **Existing approaches.** Cite the studies above in the final report's related-work section and on the presentation's existing-approaches slide.
+- **Primary operating point.** Fix the proposed 20% outreach budget before scoring the held-out set. For each model, rank customers by predicted churn probability and take the top 281 of 1,409 held-out customers, rounding down to stay within budget. Break ties using the same fixed-seed ordering of customer rows for both models, without using outcome labels.
+- **Outreach metrics.** Report **recall at 20%** (churners found divided by all actual churners), **precision at 20%** (churners found divided by customers selected), and the number of actual churners found. Include these in the evaluation section and slides. For the secondary comparison, use the thresholds selected under the 20% cap on false alerts among non-churners in out-of-fold training predictions. Report the actual held-out false-alert rates and contact counts at those thresholds.
+- **Probability calibration.** On the same held-out records, plot observed churn rates against mean predicted probabilities and report the Brier score for each model. Include the plot and scores in the evaluation section and summarize them on the evaluation slide.
+- **Optional cost sensitivity.** If included in the final report, label outreach cost, the assumed share of contacted churners who would stay because of the offer, and the value per retained customer as hypothetical inputs. Show how the estimated net value varies as those assumptions change.
+- **Interpretation.** In the report's model interpretation section and on the pipeline slide, describe coefficients and tree splits as predictive associations. Estimating the effect of a retention offer requires intervention data, such as a randomized outreach trial.
 
 ## Modeling and evaluation workflow
 
 1. Validate column names, customer IDs, data types, duplicates, and missing values. Convert `TotalCharges` to numeric and handle blank or invalid values explicitly.
 2. Encode `Churn` as `No = 0` and `Yes = 1`, exclude `customerID`, and create a reproducible, stratified 80/20 train/test split using seed 42.
 3. Use `build_preprocessor` to create an unfitted transformer for each model pipeline. It imputes numeric values using the training median, encodes categorical features, and scales numeric inputs for logistic regression. Fit all learned preprocessing inside each cross-validation training fold.
-4. Use the same stratified five-fold cross-validation splits for both models. Tune the regularization strength for logistic regression and the maximum depth and minimum leaf size for the tree. Use out-of-fold predictions from the training set to choose thresholds with comparable false-alert rates, then freeze both thresholds before testing.
-5. Evaluate once on the same held-out test set. Report accuracy, churn precision and recall, F1 score, ROC-AUC, confusion matrices, and ROC curves. Compare the models and the majority-class baseline, and report the actual false-alert rates for both models on the test set. The false-alert rate is the share of non-churners the model flags.
+4. Use the same stratified five-fold cross-validation splits for both models. Tune the regularization strength for logistic regression and the maximum depth and minimum leaf size for the tree. Use out-of-fold training predictions to choose the highest-recall threshold for each model under the shared 20% false-alert cap. Freeze both thresholds before testing.
+5. Evaluate once on the same held-out test set. Report accuracy, churn precision and recall, F1 score, ROC-AUC, confusion matrices, and ROC curves. Compare the models and the majority-class baseline, and report the actual false-alert rates for both models on the test set. The false-alert rate is the share of non-churners the model flags. Use the fixed outreach budget and tie rule above for the primary ranking comparison, and report calibration using held-out probabilities.
 6. Inspect logistic regression coefficients and decision tree splits. Explain how the models trade off missed churners and false alerts, and document what the data can show about associations with churn.
 
 ## Three-week roadmap
@@ -155,7 +201,7 @@ An always-stay majority-class baseline has **73.46% accuracy and 0% churn recall
 | --- | --- | --- | --- |
 | **01 — Prepare data** | Inspect the CSV, perform exploratory analysis, define cleaning rules, and create the split and preprocessing pipelines. | Completed exploration notebook, data loader, preprocessing module, and data quality summary. | Confirm 7,043 rows and 21 raw columns; document missing values and duplicates; exclude identifiers; verify preprocessing fits only on training data. |
 | **02 — Develop models** | Implement Logistic Regression and Decision Tree training, cross-validation, parameter tuning, and threshold selection. | Reproducible training workflow, saved preprocessing/model pipelines, and cross-validation results. | Both models train on the same split; repeated runs with a fixed seed are reproducible; the test set is unused during tuning. |
-| **03 — Evaluate, interpret, and report** | Evaluate both models, analyze errors, and interpret key predictors. Complete the report and presentation, document limitations, and verify reproducibility instructions. | Metric comparison, confusion matrices, ROC curves, interpretation figures, final report, presentation, and reproducible project artifacts. | Both models use the same held-out customers and positive-class definition. ROC-AUC uses prediction scores. Verify setup and execution in a clean environment, and check that reported metrics match saved outputs. |
+| **03 — Evaluate, interpret, and report** | Evaluate both models, including recall, precision, and churners identified at the shared 20% outreach budget, plus probability calibration. Analyze errors, interpret feature associations, and add related churn studies to the final report and presentation. | Metric and outreach-budget comparisons, confusion matrices, ROC and calibration plots, interpretation figures, final report, presentation, and reproducible project artifacts. | Both models use the same held-out customers and positive-class definition. ROC-AUC uses prediction scores. Verify setup and execution in a clean environment, and check that reported metrics match saved outputs. |
 
 ### Suggested Codex prompts
 
@@ -163,7 +209,7 @@ An always-stay majority-class baseline has **73.46% accuracy and 0% churn recall
 
 **Week 02:** "Implement reproducible Logistic Regression and Decision Tree training using the existing preprocessing pipelines and split. Tune parameters with stratified five-fold cross-validation. Choose flagging thresholds using out-of-fold training predictions. Save fitted pipelines and cross-validation results, add relevant tests, and update the README with verified commands."
 
-**Week 03:** "Implement final evaluation of both trained classifiers on the held-out test set. Produce accuracy, precision, recall, F1, ROC-AUC, confusion matrices, ROC curves, and a majority-class baseline. Save metrics and figures under reports, explain coefficients and tree splits, and document limitations. Verify reproducibility from a clean environment, update the README with verified commands, and prepare the final report and presentation from the saved results."
+**Week 03:** "Implement final evaluation of both trained classifiers on the held-out test set. Produce accuracy, precision, recall, F1, ROC-AUC, confusion matrices, ROC curves, and a majority-class baseline. Apply the fixed outreach budget and tie rule above, keep the frozen false-alert thresholds for the secondary comparison, and report calibration plots and Brier scores. Save metrics and figures under reports, explain coefficients and tree splits, and document limitations. Verify reproducibility from a clean environment, update the README with verified commands, and prepare the final report and presentation from the saved results and cited churn studies. Describe feature associations and document what evidence would be needed to estimate the effect of outreach."
 
 ## AI-assistance declaration
 

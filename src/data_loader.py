@@ -5,7 +5,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-DATA_PATH = Path(__file__).resolve().parents[1] / "data/raw/telco-customer-churn.csv"
+DATA_PATH = Path(__file__).resolve(
+).parents[1] / "data/raw/telco-customer-churn.csv"
 ID_COLUMN = "customerID"
 TARGET_COLUMN = "Churn"
 CHURN_LABELS = {"No": 0, "Yes": 1}
@@ -16,7 +17,10 @@ CATEGORICAL_FEATURES = (
     "DeviceProtection", "TechSupport", "StreamingTV", "StreamingMovies",
     "Contract", "PaperlessBilling", "PaymentMethod",
 )
-EXPECTED_COLUMNS = {ID_COLUMN, TARGET_COLUMN, *NUMERIC_FEATURES, *CATEGORICAL_FEATURES}
+EXPECTED_COLUMNS = {ID_COLUMN, TARGET_COLUMN,
+                    *NUMERIC_FEATURES, *CATEGORICAL_FEATURES}
+
+# ======================= Load and validate the raw IBM Telco Customer Churn CSV. =======================
 
 
 def load_churn_data(path: str | Path = DATA_PATH) -> pd.DataFrame:
@@ -32,7 +36,8 @@ def load_churn_data(path: str | Path = DATA_PATH) -> pd.DataFrame:
     if data.empty:
         raise ValueError("The churn CSV contains no customer records.")
     if not isinstance(data.index, pd.RangeIndex):
-        raise ValueError("CSV rows must have the same number of fields as the header.")
+        raise ValueError(
+            "CSV rows must have the same number of fields as the header.")
 
     for column in data.columns:
         data[column] = data[column].str.strip()
@@ -53,7 +58,8 @@ def load_churn_data(path: str | Path = DATA_PATH) -> pd.DataFrame:
         values = data[column]
         numeric = pd.to_numeric(values.replace("", np.nan), errors="coerce")
         if (values.ne("") & (~np.isfinite(numeric) | numeric.lt(0))).any():
-            raise ValueError(f"{column} must contain finite, non-negative numbers or blanks.")
+            raise ValueError(
+                f"{column} must contain finite, non-negative numbers or blanks.")
         data[column] = numeric
 
     if data["tenure"].dropna().mod(1).ne(0).any():

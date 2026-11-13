@@ -12,6 +12,8 @@ from src.data_loader import CATEGORICAL_FEATURES, CHURN_LABELS, NUMERIC_FEATURES
 TEST_SIZE = 0.20
 RANDOM_STATE = 42
 
+# ======================== Create stratified data partitions and unfitted preprocessing pipelines. ========================
+
 
 def split_churn_data(
     data: pd.DataFrame,
@@ -23,6 +25,8 @@ def split_churn_data(
         features, target, test_size=TEST_SIZE, random_state=RANDOM_STATE, stratify=target
     )
     return X_train, X_test, y_train, y_test
+
+# ======================== Build a preprocessing pipeline. ========================
 
 
 def build_preprocessor(*, scale_numeric: bool) -> ColumnTransformer:
