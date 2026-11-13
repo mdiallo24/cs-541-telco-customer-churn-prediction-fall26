@@ -8,12 +8,14 @@
 
 This project uses supervised learning to predict which telecommunications customers are likely to leave their service provider. It treats churn prediction as a binary classification problem: `Churn = Yes` indicates a customer who left, and `Churn = No` indicates a customer who stayed.
 
-We will compare two models:
+**Research question**
 
-- **Logistic Regression:** the primary, interpretable baseline for understanding how customer characteristics relate to churn.
-- **Decision Tree:** a comparison model that can capture nonlinear relationships and interactions between features.
+Can regularized logistic regression identify enough at-risk customers to support targeted retention outreach, or does a shallow decision tree catch more churners at a similar false-alert rate?
 
-The goal is to compare predictive performance and explain which customer characteristics are associated with churn, providing insights that could inform customer retention efforts.
+- **Regularized logistic regression** provides coefficients that can help explain how features relate to churn.
+- **A shallow decision tree** can capture nonlinear relationships and interactions through readable decision rules.
+
+Retention teams can use risk flags to prioritize outreach. Missed churners lose a chance to receive help or an offer, while false alerts consume staff time and can prompt unnecessary contact.
 
 ## Current status
 
@@ -38,7 +40,7 @@ The target distribution in the local dataset is:
 | No | 5,174 | 73.46% |
 | Yes | 1,869 | 26.54% |
 
-Because the labels are imbalanced, evaluation will include precision, recall, F1 score, ROC-AUC, and confusion matrices alongside accuracy. The customer identifier will be excluded from model inputs.
+An always-stay majority-class baseline has **73.46% accuracy and 0% churn recall** on the full dataset. We will also evaluate it on the held-out test set. The customer identifier will be excluded from model inputs.
 
 ## Project structure
 
@@ -147,11 +149,27 @@ Continue with data quality checks, label balance, and comparisons of candidate p
 
 1. Validate column names, customer IDs, data types, duplicates, and missing values. Convert `TotalCharges` to numeric and handle blank or invalid values explicitly.
 2. Encode `Churn` as `No = 0` and `Yes = 1`, exclude `customerID`, and create a reproducible, stratified train/test split using a fixed random seed.
-3. Build scikit-learn pipelines that impute missing values and encode categorical features. Scale numeric inputs for Logistic Regression where appropriate. Fit all learned preprocessing only on training data.
-4. Train both classifiers using the same split. Tune parameters with stratified cross-validation within the training set, keeping the test set reserved for final evaluation.
-5. Compare accuracy, precision, recall, F1 score, ROC-AUC, confusion matrices, and ROC curves, treating churn as the positive class. Include a majority-class baseline for context.
-6. Interpret Logistic Regression coefficients and Decision Tree feature importance, documenting model limitations and the tradeoff between missed churners and false alarms.
+3. Build scikit-learn pipelines that impute missing values and one-hot encode categorical features. Scale numeric inputs for logistic regression. Fit all learned preprocessing inside each cross-validation training fold.
+4. Use the same stratified five-fold cross-validation splits for both models. Tune the regularization strength for logistic regression and the maximum depth and minimum leaf size for the tree. Use out-of-fold predictions from the training set to choose thresholds with comparable false-alert rates, then freeze both thresholds before testing.
+5. Evaluate once on the same held-out test set. Report accuracy, churn precision and recall, F1 score, ROC-AUC, confusion matrices, and ROC curves. Compare the models and the majority-class baseline, and report the actual false-alert rates for both models on the test set. The false-alert rate is the share of non-churners the model flags.
+6. Inspect logistic regression coefficients and decision tree splits. Explain how the models trade off missed churners and false alerts, and document what the data can show about associations with churn.
+
+## Three-week roadmap
+
+| Week | Focus and tasks | Deliverables | Validation criteria |
+| --- | --- | --- | --- |
+| **01 — Prepare data** | Inspect the CSV, perform exploratory analysis, define cleaning rules, and create the split and preprocessing pipelines. | Completed exploration notebook, data loader, preprocessing module, and data quality summary. | Confirm 7,043 rows and 21 raw columns; document missing values and duplicates; exclude identifiers; verify preprocessing fits only on training data. |
+| **02 — Develop models** | Implement Logistic Regression and Decision Tree training, cross-validation, parameter tuning, and threshold selection. | Reproducible training workflow, saved preprocessing/model pipelines, and cross-validation results. | Both models train on the same split; repeated runs with a fixed seed are reproducible; the test set is unused during tuning. |
+| **03 — Evaluate, interpret, and report** | Evaluate both models, analyze errors, and interpret key predictors. Complete the report and presentation, document limitations, and verify reproducibility instructions. | Metric comparison, confusion matrices, ROC curves, interpretation figures, final report, presentation, and reproducible project artifacts. | Both models use the same held-out customers and positive-class definition. ROC-AUC uses prediction scores. Verify setup and execution in a clean environment, and check that reported metrics match saved outputs. |
+
+### Suggested Codex prompts
+
+**Week 01:** "Implement the data preparation stage in this repository. Inspect the actual CSV, complete the exploratory analysis notebook, and implement data loading and preprocessing. Handle blank TotalCharges values, exclude customerID, and create a reproducible stratified split. Fit preprocessing only on training data. Add meaningful data validation tests and document how to run this stage."
+
+**Week 02:** "Implement reproducible Logistic Regression and Decision Tree training using the existing preprocessing pipelines and split. Tune parameters with stratified five-fold cross-validation. Choose flagging thresholds using out-of-fold training predictions. Save fitted pipelines and cross-validation results, add relevant tests, and update the README with verified commands."
+
+**Week 03:** "Implement final evaluation of both trained classifiers on the held-out test set. Produce accuracy, precision, recall, F1, ROC-AUC, confusion matrices, ROC curves, and a majority-class baseline. Save metrics and figures under reports, explain coefficients and tree splits, and document limitations. Verify reproducibility from a clean environment, update the README with verified commands, and prepare the final report and presentation from the saved results."
 
 ## AI-assistance declaration
 
-We have used AI-Codex to help understand some machine-learning concepts, assist in proofreading the codes and rewrite some of our analysis. The submitted implementation was fully reviewed, ran, and validated by Mamadou and Joshua.
+ChatGPT & Codex helped draft the proposal but the content was reviewed by both Mamadou and Joshua.
