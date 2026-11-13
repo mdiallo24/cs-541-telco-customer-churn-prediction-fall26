@@ -19,7 +19,81 @@ Retention teams can use risk flags to prioritize outreach. Missed churners lose 
 
 ## Current status
 
-The repository contains the raw dataset, an exploratory analysis notebook outline, and source module placeholders. Data preprocessing, model training, evaluation, prediction, and automated tests are planned work. The commands below set up the environment, verify the dataset, and open the notebook; there is no working training or prediction command yet.
+Week 1 data preparation is implemented. The repository includes the raw dataset, a validated loader, a reproducible stratified split, model-specific preprocessing, and a runnable exploratory analysis notebook. Model training, evaluation, and prediction are planned for Weeks 2 and 3.
+
+## How to run the project
+
+Run these commands from the repository folder that contains `README.md` and `requirements.txt`. Use Python 3.11.
+
+### 1. Set up Python and install dependencies
+
+On macOS or Linux:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r requirements.txt
+```
+
+On Windows PowerShell:
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+Setup is a one-time step. In a new terminal, return to the repository folder and run the activation command for your operating system before continuing.
+
+#### Select the Python environment and notebook kernel
+
+**Jupyter in your browser**
+
+With `.venv` active, register a named kernel in the project environment and open the notebook:
+
+```bash
+python3 -m ipykernel install --sys-prefix --name cs541-telco --display-name "Python (CS 541 Telco)"
+python3 -m notebook notebooks/01_exploratory_analysis.ipynb
+```
+
+Register the kernel once per environment. If Jupyter does not open automatically, use the local URL printed in the terminal. In the notebook, open **Kernel → Change Kernel** and choose **Python (CS 541 Telco)**.
+
+**VS Code**
+
+Open the project folder in VS Code with the Python and Jupyter extensions enabled. Open the Command Palette (`Cmd+Shift+P` on macOS or `Ctrl+Shift+P` on Windows and Linux), run **Python: Select Interpreter**, and choose the interpreter inside `.venv`.
+
+Open `notebooks/01_exploratory_analysis.ipynb` and click **Select Kernel**. If `.venv` is missing from the first list, choose **Select Another Kernel → Python Environments**, then select the same interpreter. Its path ends in `.venv/bin/python` on macOS and Linux or `.venv\Scripts\python.exe` on Windows.
+
+### 2. Validate the dataset
+
+The CSV is included in the repository at `data/raw/telco-customer-churn.csv`. If you need to restore it, follow the download instructions in [Dataset](#dataset).
+
+```bash
+python -c "from src.data_loader import load_churn_data; data = load_churn_data(); print(data.shape); print(data['Churn'].value_counts())"
+```
+
+Expect `(7043, 21)`, with 5,174 `No` labels and 1,869 `Yes` labels.
+
+### 3. Run the exploratory notebook
+
+Before running all cells, you can verify the selected kernel by running this in a notebook cell:
+
+```python
+import sys
+print(sys.executable)
+```
+
+The path should point inside the project's `.venv`. In the browser, choose **Run → Run All Cells**. In VS Code, click **Run All** in the notebook toolbar.
+
+You should see the data audit, a training-set churn chart, and the stratified split of **5,634 training records** (1,495 churners) and **1,409 held-out records** (374 churners). The last cell checks preprocessing for logistic regression and the decision tree. This is the current runnable workflow. Model training and evaluation are planned for later stages.
+
+### 4. Run the tests
+
+Stop Jupyter with `Ctrl+C`, or open a second terminal in the repository folder and activate `.venv` there. Then run:
+
+```bash
+python -m pytest -q
+```
 
 ## Dataset
 
@@ -27,7 +101,7 @@ Source: [Telco Customer Churn on Kaggle](https://www.kaggle.com/datasets/blastch
 
 The local CSV contains **7,043 customer records and 21 columns**, including the customer identifier and target. Features cover customer demographics, subscribed services, account tenure, contract and payment details, and monthly and total charges.
 
-Expected file location:
+If the bundled CSV is missing, download the Kaggle archive, extract `WA_Fn-UseC_-Telco-Customer-Churn.csv`, and save it at this location:
 
 ```text
 data/raw/telco-customer-churn.csv
@@ -40,6 +114,8 @@ The target distribution in the local dataset is:
 | No | 5,174 | 73.46% |
 | Yes | 1,869 | 26.54% |
 
+The CSV audit found 11 blank `TotalCharges` entries and zero duplicate rows or customer IDs. The loader converts blank numeric fields to missing values and preserves service categories such as `No internet service` and `No phone service`.
+
 An always-stay majority-class baseline has **73.46% accuracy and 0% churn recall** on the full dataset. We will also evaluate it on the held-out test set. The customer identifier will be excluded from model inputs.
 
 ## Project structure
@@ -48,108 +124,27 @@ An always-stay majority-class baseline has **73.46% accuracy and 0% churn recall
 .
 ├── data/raw/telco-customer-churn.csv     # Raw customer dataset
 ├── notebooks/
-│   └── 01_exploratory_analysis.ipynb    # Starter outline for data exploration
-├── src/                               # Planned implementations
+│   └── 01_exploratory_analysis.ipynb    # Data audit, training-set exploration, and preprocessing checks
+├── src/
 │   ├── data_loader.py                 # Load and validate data
 │   ├── preprocessing.py               # Build feature preprocessing pipelines
-│   ├── train.py                       # Train and tune both classifiers
-│   ├── evaluate.py                    # Compare held-out performance
-│   └── predict.py                     # Score customer records
+│   ├── train.py                       # Planned model training
+│   ├── evaluate.py                    # Planned held-out evaluation
+│   └── predict.py                     # Planned customer scoring
 ├── models/                            # Intended destination for saved models
 ├── reports/
 │   ├── figures/                       # Intended destination for plots
 │   └── results/                       # Intended destination for metrics
-├── tests/                             # Intended destination for automated tests
+├── tests/                             # Data validation and preprocessing tests
 ├── requirements.txt
 └── README.md
 ```
 
-## Setup and how to run
-
-Run these commands from the project root. Use Python 3.11 to match the environment used for the initial dataset check.
-
-### 1. Create and activate a virtual environment
-
-On macOS or Linux:
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-```
-
-On Windows PowerShell:
-
-```powershell
-py -3.11 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-```
-
-### 2. Install dependencies
-
-```bash
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-```
-
-The requirements include pandas, NumPy, scikit-learn, Matplotlib, Jupyter Notebook, and pytest. A dedicated virtual environment keeps project dependencies separate from other Python applications.
-
-### 3. Check the dataset location
-
-The CSV is already present in this working copy. If it is missing from a fresh checkout, download the dataset from the Kaggle link above, extract `WA_Fn-UseC_-Telco-Customer-Churn.csv`, and save it as `data/raw/telco-customer-churn.csv`.
-
-Run this check from the project root on macOS or Linux, or run the Python code inside the block in a notebook or Python session on Windows:
-
-```bash
-python - <<'PY'
-from pathlib import Path
-import pandas as pd
-
-csv_path = Path("data/raw/telco-customer-churn.csv")
-df = pd.read_csv(csv_path)
-print(f"Loaded {len(df):,} rows and {df.shape[1]} columns from {csv_path}")
-print(df["Churn"].value_counts())
-PY
-```
-
-Expected output:
-
-```text
-Loaded 7,043 rows and 21 columns from data/raw/telco-customer-churn.csv
-Churn
-No     5174
-Yes    1869
-Name: count, dtype: int64
-```
-
-The final label and dtype formatting may vary by pandas version; the dimensions and counts should match.
-
-### 4. Open the exploratory analysis notebook
-
-```bash
-python -m notebook notebooks/01_exploratory_analysis.ipynb
-```
-
-Select the virtual environment's Python kernel. The notebook currently contains an outline and a data-loading TODO. Start by adding this code to its loading cell:
-
-```python
-from pathlib import Path
-import pandas as pd
-
-project_root = Path.cwd()
-if not (project_root / "data").is_dir():
-    project_root = project_root.parent
-
-df = pd.read_csv(project_root / "data/raw/telco-customer-churn.csv")
-df.head()
-```
-
-Continue with data quality checks, label balance, and comparisons of candidate predictors. Model execution instructions will be added when the source modules are implemented.
-
-## Planned modeling and evaluation workflow
+## Modeling and evaluation workflow
 
 1. Validate column names, customer IDs, data types, duplicates, and missing values. Convert `TotalCharges` to numeric and handle blank or invalid values explicitly.
-2. Encode `Churn` as `No = 0` and `Yes = 1`, exclude `customerID`, and create a reproducible, stratified train/test split using a fixed random seed.
-3. Build scikit-learn pipelines that impute missing values and one-hot encode categorical features. Scale numeric inputs for logistic regression. Fit all learned preprocessing inside each cross-validation training fold.
+2. Encode `Churn` as `No = 0` and `Yes = 1`, exclude `customerID`, and create a reproducible, stratified 80/20 train/test split using seed 42.
+3. Use `build_preprocessor` to create an unfitted transformer for each model pipeline. It imputes numeric values using the training median, encodes categorical features, and scales numeric inputs for logistic regression. Fit all learned preprocessing inside each cross-validation training fold.
 4. Use the same stratified five-fold cross-validation splits for both models. Tune the regularization strength for logistic regression and the maximum depth and minimum leaf size for the tree. Use out-of-fold predictions from the training set to choose thresholds with comparable false-alert rates, then freeze both thresholds before testing.
 5. Evaluate once on the same held-out test set. Report accuracy, churn precision and recall, F1 score, ROC-AUC, confusion matrices, and ROC curves. Compare the models and the majority-class baseline, and report the actual false-alert rates for both models on the test set. The false-alert rate is the share of non-churners the model flags.
 6. Inspect logistic regression coefficients and decision tree splits. Explain how the models trade off missed churners and false alerts, and document what the data can show about associations with churn.
