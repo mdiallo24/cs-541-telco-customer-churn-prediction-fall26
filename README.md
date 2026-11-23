@@ -19,13 +19,11 @@ Retention teams can use risk flags to prioritize outreach. Missed churners lose 
 
 ## Current status
 
-Data preparation, model training, and Week 3 held-out evaluation are implemented. The evaluation saves standard classification metrics, a majority-class baseline, the fixed 20% outreach comparison, calibration results, and interpretation figures. A [report draft](reports/final_report.md) and [finished PowerPoint presentation](reports/presentation/CS_541_Telco_Customer_Churn_Final_Fixed.pptx) are available for team review. The deck uses the proposal's Stevens design and includes the saved figures, editable metric tables, and speaker notes. Final submission review remains.
-
-On the reserved test set, logistic regression identifies **185 of 374 churners (49.47% recall)** at 281 contacts, compared with **146 (39.04%)** for the shallow tree. The comparison follows Professor Zhu's operating-point and calibration suggestions below. These are observed results on one holdout, not evidence that outreach prevents churn.
+Data preparation and model training are implemented. The exploratory notebook audits the data and checks preprocessing. The training command tunes both classifiers, selects flagging thresholds, and saves the fitted pipelines. Held-out evaluation is planned for Week 3.
 
 ## How to run the project
 
-Run these commands from the repository folder that contains `README.md` and `requirements.txt`. Use Python 3.11. Requirements pin the analysis dependencies, including scikit-learn 1.8.0 to match the saved training bundle.
+Run these commands from the repository folder that contains `README.md` and `requirements.txt`. Use Python 3.11.
 
 ### 1. Set up Python and install dependencies
 
@@ -104,55 +102,15 @@ The command refits both selected pipelines on the full training partition and sa
 - `models/churn_training_<run-id>.joblib` with both fitted pipelines and their exact thresholds.
 - `reports/results/training_cv.json` with the bundle name, dataset fingerprint, split settings, candidate scores, and out-of-fold threshold metrics.
 
-Run the command again to regenerate the models. Each run writes a new bundle, and the report points to the latest completed run. Models are excluded from Git, so a fresh checkout must run training first. The checked-in training report alone does not contain fitted models.
+Run the command again to regenerate the models. Each run writes a new bundle, and the report points to the latest completed run.
 
-### 5. Evaluate the frozen models
-
-```bash
-python -m src.evaluate
-```
-
-This command verifies the CSV fingerprint, split settings, scikit-learn version, and training report against the saved model bundle. It scores the same held-out rows for both models without fitting or tuning. If evaluation reports a version mismatch, install `requirements.txt` in the active environment. Only load locally trusted joblib bundles.
-
-The primary comparison selects **281 of 1,409 customers (19.94%)** per model, rounding the 20% budget down. Ties use the ranks from `numpy.random.default_rng(42).permutation(1409)` of the fixed test-row positions, shared across models without using labels.
-
-| Model | Contacts | Churners found | Recall at 20% | Precision at 20% | Brier score |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Logistic regression | 281 | 185 | 49.47% | 65.84% | 0.1386 |
-| Decision tree | 281 | 146 | 39.04% | 51.96% | 0.1561 |
-| Majority / prior baseline | 281 | 82 | 21.93% | 29.18% | 0.1950 |
-
-The baseline always predicts stay at its classification threshold. For probability metrics it assigns the training churn prevalence to everyone. Its budgeted outreach list is one reproducible random-ranking reference from the shared tie rule.
-
-The secondary comparison preserves the exact OOF-selected thresholds. Logistic regression flags 489 customers with a **21.55% held-out false-alert rate**, and the tree flags 421 with **19.23%**. A 20% training false-alert cap does not guarantee a 20% test rate and is separate from the 20% contact budget.
-
-Outputs:
-
-- `reports/results/evaluation.json`: accuracy, precision, recall, F1, ROC-AUC, confusion matrices, actual false-alert rates, outreach metrics, Brier scores, calibration bins and counts, coefficients, tree rules, and run provenance.
-- `reports/results/test_predictions.csv`: the held-out source rows, customer IDs, outcomes, probabilities, frozen-threshold flags, and outreach selections for auditing.
-- `reports/figures/`: outreach comparison, ROC curves, confusion matrices, calibration curves with bin support, logistic coefficients, and tree visualization.
-
-Evaluation does not retune thresholds or fit a calibrator on test outcomes. Rebuilding artifacts from the same frozen run is reproducible computation, not a fresh independent evaluation. New model choices informed by these test results require a new holdout for an unbiased final comparison.
-
-### 6. Generate the report and slide outline
-
-```bash
-python -m src.report
-```
-
-This writes [reports/final_report.md](reports/final_report.md) and [reports/presentation_outline.md](reports/presentation_outline.md) from the saved evaluation and matching training report. It rejects mismatched training runs. The report includes related studies, error counts, calibration, interpretation, and limitations. The presentation file contains draft slide content and figure links; it is not a rendered slide deck. Review both before submission.
-
-The completed 16-slide deck is [CS_541_Telco_Customer_Churn_Final.pptx](reports/presentation/CS_541_Telco_Customer_Churn_Final_Fixed.pptx). It follows the attached proposal's design and includes the related-work comparison, fixed-budget outreach results, secondary threshold metrics, error counts, ROC and calibration plots, coefficient and tree interpretation, limitations, references, and AI-assistance acknowledgment. The report command regenerates the report and outline; update the PowerPoint separately if evaluation results change.
-
-### 7. Run the tests
+### 5. Run the tests
 
 Stop Jupyter with `Ctrl+C`, or open a second terminal in the repository folder and activate `.venv` there. Then run:
 
 ```bash
 python -m pytest -q
 ```
-
-Verified on November 19, 2026 in a fresh Python 3.11 environment installed from `requirements.txt`: **30 tests passed**, dependency consistency checks passed, and a complete retraining/evaluation/report run reproduced all numerical results exactly. The regenerated per-customer predictions were byte-identical to the saved CSV.
 
 ## Dataset
 
@@ -175,7 +133,7 @@ The target distribution in the local dataset is:
 
 The CSV audit found 11 blank `TotalCharges` entries and zero duplicate rows or customer IDs. The loader converts blank numeric fields to missing values and preserves service categories such as `No internet service` and `No phone service`.
 
-An always-stay majority-class baseline has **73.46% accuracy and 0% churn recall** on both the full dataset and held-out test set (rounded). The customer identifier is excluded from model inputs.
+An always-stay majority-class baseline has **73.46% accuracy and 0% churn recall** on the full dataset. We will also evaluate it on the held-out test set. The customer identifier will be excluded from model inputs.
 
 ## Project structure
 
@@ -188,17 +146,13 @@ An always-stay majority-class baseline has **73.46% accuracy and 0% churn recall
 │   ├── data_loader.py                 # Load and validate data
 │   ├── preprocessing.py               # Build feature preprocessing pipelines
 │   ├── train.py                       # Train and tune both classifiers
-│   ├── evaluate.py                    # Frozen-model held-out evaluation and figures
-│   ├── report.py                      # Report and slide outline from saved metrics
+│   ├── evaluate.py                    # Planned held-out evaluation
 │   └── predict.py                     # Planned customer scoring
 ├── models/                            # Saved model bundles
 ├── reports/
-│   ├── figures/                       # Outreach, ROC, calibration, errors, and interpretation
-│   ├── results/                       # Training/evaluation metrics and test predictions
-│   ├── presentation/                  # Completed PowerPoint deck in the proposal's design
-│   ├── final_report.md                # Generated report draft for team review
-│   └── presentation_outline.md        # Generated slide content and figure links
-├── tests/                             # Data, training, evaluation, and report validation
+│   ├── figures/                       # Intended destination for plots
+│   └── results/                       # Training reports and future test metrics
+├── tests/                             # Data preparation and model training tests
 ├── requirements.txt
 └── README.md
 ```
@@ -208,7 +162,7 @@ An always-stay majority-class baseline has **73.46% accuracy and 0% churn recall
 - **Neslin et al. (2006)** compared churn models using submissions from researchers and practitioners on wireless-carrier data with two validation datasets. Their study motivates evaluating both classifiers on the same held-out customers. [*Journal of Marketing Research*](https://doi.org/10.1509/jmkr.43.2.204)
 - **Verbeke et al. (2012)** benchmarked churn models across 11 telecom datasets using statistical and profit-based measures. Their study motivates evaluating which customers each model would prioritize under limited outreach capacity. [*European Journal of Operational Research*](https://doi.org/10.1016/j.ejor.2011.09.031)
 
-The report draft and presentation outline compare those studies' data and evaluation methods with our single-dataset experiment, which compares regularized logistic regression and a shallow decision tree at a fixed outreach budget.
+The final report and presentation will compare those studies' data and evaluation methods with our single-dataset experiment, which compares regularized logistic regression and a shallow decision tree at a fixed outreach budget.
 
 ## Proposal feedback and Week 3 follow-up
 
@@ -223,16 +177,14 @@ The report draft and presentation outline compare those studies' data and evalua
 > - Add related churn studies and choose a practical operating point, such as recall at an outreach budget.
 > - Report calibration or cost tradeoffs and distinguish feature associations from causes or effective interventions.
 
-### Implemented follow-up
+### Planned follow-up
 
-- **Existing approaches.** The generated report and slide outline cite the studies above and compare their evaluation designs with ours.
-- **Primary operating point.** The evaluation fixes the proposed 20% outreach budget and ranks customers by predicted churn probability, taking the top 281 of 1,409 held-out customers. Ties use the same fixed-seed ordering of customer rows for both models, without using outcome labels.
-- **Outreach metrics.** Saved outputs include **recall at 20%** (churners found divided by all actual churners), **precision at 20%** (churners found divided by customers selected), and actual churners found. The secondary comparison uses frozen thresholds selected under the 20% cap on false alerts among non-churners in out-of-fold training predictions and reports actual held-out false-alert rates and contact counts.
-- **Probability calibration.** The evaluation plots observed churn rates against mean predicted probabilities on the same held-out records and reports Brier scores. The report and slide outline include the plot and scores.
+- **Existing approaches.** Cite the studies above in the final report's related-work section and on the presentation's existing-approaches slide.
+- **Primary operating point.** Fix the proposed 20% outreach budget before scoring the held-out set. For each model, rank customers by predicted churn probability and take the top 281 of 1,409 held-out customers, rounding down to stay within budget. Break ties using the same fixed-seed ordering of customer rows for both models, without using outcome labels.
+- **Outreach metrics.** Report **recall at 20%** (churners found divided by all actual churners), **precision at 20%** (churners found divided by customers selected), and the number of actual churners found. Include these in the evaluation section and slides. For the secondary comparison, use the thresholds selected under the 20% cap on false alerts among non-churners in out-of-fold training predictions. Report the actual held-out false-alert rates and contact counts at those thresholds.
+- **Probability calibration.** On the same held-out records, plot observed churn rates against mean predicted probabilities and report the Brier score for each model. Include the plot and scores in the evaluation section and summarize them on the evaluation slide.
 - **Optional cost sensitivity.** If included in the final report, label outreach cost, the assumed share of contacted churners who would stay because of the offer, and the value per retained customer as hypothetical inputs. Show how the estimated net value varies as those assumptions change.
-- **Interpretation.** The report's model interpretation section and the slide outline describe coefficients and tree splits as predictive associations. Estimating the effect of a retention offer requires intervention data, such as a randomized outreach trial.
-
-Calibration satisfies the professor's request for calibration or cost tradeoffs. The optional cost sensitivity analysis is not included because no intervention effects or financial inputs are observed. The report does not claim retention lift or profit.
+- **Interpretation.** In the report's model interpretation section and on the pipeline slide, describe coefficients and tree splits as predictive associations. Estimating the effect of a retention offer requires intervention data, such as a randomized outreach trial.
 
 ## Modeling and evaluation workflow
 
@@ -261,4 +213,4 @@ Calibration satisfies the professor's request for calibration or cost tradeoffs.
 
 ## AI-assistance declaration
 
-ChatGPT & Codex helped draft the proposal but the content was reviewed by both Mamadou and Joshua. Codex also assisted with implementation, evaluation, and generation of the Week 3 report draft and presentation outline. Team review of those new materials is pending.
+ChatGPT & Codex helped draft the proposal, assisted with implementation and evaluation but the content was reviewed by both members, Mamadou and Joshua.
