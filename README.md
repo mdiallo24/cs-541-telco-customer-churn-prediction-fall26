@@ -23,6 +23,8 @@ Data preparation and model training are implemented. The exploratory notebook au
 
 **Saved training results are outdated.** The existing cross-validation report and its referenced model bundle were produced with the previous 5,634-row training partition. Regenerate them before evaluating either model on the new split. The raw CSV fingerprint alone cannot distinguish the two runs because the source file is the same. [Saved cross-validation report](reports/results/training_cv.json)
 
+The shared outreach scorer in [`src/outreach.py`](src/outreach.py) ranks customers by predicted churn probability, breaks ties with a seeded row order, and scores the top 20% by default, rounding down to a whole customer count. A `GridSearchCV` callable applies the budget within each validation fold. Integration with hyperparameter selection and held-out evaluation is planned. The current training command still selects by F1 and separately sets thresholds under a false-alert cap.
+
 ## How to run the project
 
 Run these commands from the repository folder that contains `README.md` and `requirements.txt`. Use Python 3.11.
