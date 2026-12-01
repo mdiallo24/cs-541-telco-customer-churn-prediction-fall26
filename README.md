@@ -21,9 +21,9 @@ Retention teams can use risk flags to prioritize outreach. Missed churners lose 
 
 Data preparation and model training are implemented. The exploratory notebook audits the data and checks preprocessing. The training command tunes both classifiers, selects flagging thresholds, and saves the fitted pipelines. Held-out evaluation is planned for Week 3.
 
-**Saved training results are outdated.** The existing cross-validation report and its referenced model bundle were produced with the previous 5,634-row training partition. Regenerate them before evaluating either model on the new split. The raw CSV fingerprint alone cannot distinguish the two runs because the source file is the same. [Saved cross-validation report](reports/results/training_cv.json)
+The saved cross-validation report was regenerated on the cleaned 5,625-row training partition using mean Recall@20%. The referenced fitted bundle is generated locally and ignored by Git. Run the training command to generate a bundle in a fresh checkout. [Saved cross-validation report](reports/results/training_cv.json)
 
-The shared outreach scorer in [`src/outreach.py`](src/outreach.py) ranks customers by predicted churn probability, breaks ties with a seeded row order, and scores the top 20% by default, rounding down to a whole customer count. A `GridSearchCV` callable applies the budget within each validation fold. Integration with hyperparameter selection and held-out evaluation is planned. The current training command still selects by F1 and separately sets thresholds under a false-alert cap.
+Training uses the shared outreach scorer to select hyperparameters by mean Recall@20%. Held-out evaluation with the same scorer is planned. [Outreach scorer](src/outreach.py)
 
 ## How to run the project
 
@@ -99,12 +99,16 @@ With `.venv` active, run from the project root:
 python -m src.train
 ```
 
-Both models use the same five stratified folds. The search chooses hyperparameters by mean churn F1 at the classifier's default decision rule. Preprocessing is fitted inside each fold. For each selected configuration, the training command uses out-of-fold probabilities to maximize churn recall subject to a **20% false-alert cap**. The cap is a shared experimental setting. Tree probabilities can tie, so the two models can end up below the cap by different amounts. The scores guide model development. Final performance will be measured on the reserved test set.
+Both models use the same five stratified folds, with preprocessing fitted on each fold's training rows. The search maximizes **mean Recall@20%**. For each validation fold, it ranks customers by churn probability, breaks probability ties with seed 42 using only row positions, and measures the share of actual churners found among the top 20% of customers, rounding the contact count down. If candidates tie exactly on mean recall, GridSearchCV selects the first one in its candidate order. F1 at the default classification rule and ROC-AUC are reported as secondary metrics for every candidate.
+
+Logistic regression searches `C` values of 0.01, 0.1, 1, 10, 100, and 1,000. The decision tree searches maximum depths of 2, 3, 4, and 5 and minimum leaf sizes of 25, 50, and 100.
+
+After hyperparameter selection, the training command uses out-of-fold probabilities to pick a threshold that maximizes recall under a separate **20% false-positive rate cap**. That cap limits the share of non-churners flagged. The fixed outreach budget limits the share of all customers contacted. Threshold analysis happens after selection, and tied probabilities can leave a model below the false-positive cap. Final performance will be measured on the reserved test set.
 
 The command refits both selected pipelines on the full training partition and saves:
 
 - `models/churn_training_<run-id>.joblib` with both fitted pipelines and their exact thresholds.
-- `reports/results/training_cv.json` with the bundle name, dataset fingerprint, split settings, candidate scores, and out-of-fold threshold metrics.
+- `reports/results/training_cv.json` with the bundle name, raw CSV fingerprint, cleaning policy, dataset and split sizes, software versions, the mean and standard deviation of all three CV metrics for each candidate, and secondary out-of-fold threshold metrics.
 
 Run the command again to regenerate the models. Each run writes a new bundle, and the report points to the latest completed run.
 
@@ -193,7 +197,7 @@ The final report and presentation will compare those studies' data and evaluatio
 1. Validate column names, customer IDs, data types, duplicates, and missing values. Reject malformed numeric values, then exclude records with blank `TotalCharges` before splitting.
 2. Encode `Churn` as `No = 0` and `Yes = 1`, exclude `customerID`, and create a reproducible, stratified 80/20 train/test split using seed 42.
 3. Use `build_preprocessor` to create an unfitted transformer for each model pipeline. It imputes numeric values using the training median, encodes categorical features, and scales numeric inputs for logistic regression. Fit all learned preprocessing inside each cross-validation training fold.
-4. Use the same stratified five-fold cross-validation splits for both models. Tune the regularization strength for logistic regression and the maximum depth and minimum leaf size for the tree. Use out-of-fold training predictions to choose the highest-recall threshold for each model under the shared 20% false-alert cap. Freeze both thresholds before testing.
+4. Use the same stratified five-fold cross-validation splits for both models. Tune logistic regression regularization and tree depth and leaf size by mean Recall@20%. Then use out-of-fold training predictions to choose the highest-recall threshold for each selected model under the secondary 20% false-positive rate cap. Freeze both thresholds before testing.
 5. Evaluate once on the same held-out test set. Report accuracy, churn precision and recall, F1 score, ROC-AUC, confusion matrices, and ROC curves. Compare the models and the majority-class baseline, and report the actual false-alert rates for both models on the test set. The false-alert rate is the share of non-churners the model flags. Use the fixed outreach budget and tie rule above for the primary ranking comparison, and report calibration using held-out probabilities.
 6. Inspect logistic regression coefficients and decision tree splits. Explain how the models trade off missed churners and false alerts, and document what the data can show about associations with churn.
 
