@@ -19,11 +19,11 @@ Retention teams can use risk flags to prioritize outreach. Missed churners lose 
 
 ## Current status
 
-Data preparation and model training are implemented. The exploratory notebook audits the data and checks preprocessing. The training command tunes both classifiers, selects flagging thresholds, and saves the fitted pipelines. Held-out evaluation is planned for Week 3.
+Data preparation, model training, and held-out evaluation are implemented. The exploratory notebook audits the data and checks preprocessing. The evaluation command loads the frozen pipelines and writes metrics and figures for the reserved partition. [Held-out results](reports/results/evaluation.json)
 
 The saved cross-validation report was regenerated on the cleaned 5,625-row training partition using mean Recall@20%. The referenced fitted bundle is generated locally and ignored by Git. Run the training command to generate a bundle in a fresh checkout. [Saved cross-validation report](reports/results/training_cv.json)
 
-Training uses the shared outreach scorer to select hyperparameters by mean Recall@20%. Held-out evaluation with the same scorer is planned. [Outreach scorer](src/outreach.py)
+Training uses the shared outreach scorer to select hyperparameters by mean Recall@20%. The held-out comparison uses the same scorer. [Outreach scorer](src/outreach.py)
 
 ## How to run the project
 
@@ -103,7 +103,7 @@ Both models use the same five stratified folds, with preprocessing fitted on eac
 
 Logistic regression searches `C` values of 0.01, 0.1, 1, 10, 100, and 1,000. The decision tree searches maximum depths of 2, 3, 4, and 5 and minimum leaf sizes of 25, 50, and 100.
 
-After hyperparameter selection, the training command uses out-of-fold probabilities to pick a threshold that maximizes recall under a separate **20% false-positive rate cap**. That cap limits the share of non-churners flagged. The fixed outreach budget limits the share of all customers contacted. Threshold analysis happens after selection, and tied probabilities can leave a model below the false-positive cap. Final performance will be measured on the reserved test set.
+After hyperparameter selection, the training command uses out-of-fold probabilities to pick a threshold that maximizes recall under a separate **20% false-positive rate cap**. That cap limits the share of non-churners flagged. The fixed outreach budget limits the share of all customers contacted. Threshold analysis happens after selection, and tied probabilities can leave a model below the false-positive cap. The evaluation command applies the saved thresholds as-is and reports the actual held-out false-positive rates.
 
 The command refits both selected pipelines on the full training partition and saves:
 
@@ -119,6 +119,20 @@ Stop Jupyter with `Ctrl+C`, or open a second terminal in the repository folder a
 ```bash
 python -m pytest -q
 ```
+
+### 6. Reproduce the held-out evaluation
+
+After the tests pass, run this command from the project root with `.venv` active and the fitted bundle referenced by the training report available under `models/`.
+
+```bash
+python -m src.evaluate
+```
+
+Use a trusted local model bundle and the Python and package versions recorded by training. The evaluator checks the raw CSV hash, cleaning policy, split and partition sizes, and the report against the embedded bundle metadata and fitted model settings. The tracked reference run used Python 3.11.9, scikit-learn 1.9.1, NumPy 2.4.6, pandas 3.1.2, SciPy 1.17.1, and joblib 1.6.0. A fresh checkout needs a local bundle from the training step because model binaries are ignored by Git.
+
+The primary comparison uses 281 contacts among 1,407 customers, with seed 42 to resolve boundary ties. The default classification results and frozen-threshold results appear in separate sections. Confusion matrices use actual classes as rows and predicted classes as columns, ordered stay then churn. Calibration uses ten equal-width bins over 0–1. Bins include the lower edge and exclude the upper edge, with 1.0 included in the last bin. Only populated bins are reported, with their counts. Brier scores and reliability diagrams apply to the two fitted models.
+
+The command writes `reports/results/evaluation.json` and five pairs of 300 dpi PNG and vector PDF figures under `reports/figures/`.
 
 ## Dataset
 
@@ -141,9 +155,9 @@ The raw CSV has zero duplicate rows or customer IDs. All 11 customers with blank
 
 An always-stay majority-class baseline has **73.42% accuracy and 0% churn recall** across the cleaned dataset. The customer identifier will be excluded from model inputs.
 
-## Baselines for planned held-out evaluation
+## Held-out evaluation baselines
 
-The baseline functions are implemented and tested on synthetic data. Their comparison on the held-out partition is planned. [Baseline functions](src/baselines.py)
+The evaluator uses three baseline strategies on the reserved partition. [Baseline functions](src/baselines.py)
 
 - **Majority class.** Predict no churn for every customer and return a positive-class score of zero. This reproduces the proposal's always-stay rule for traditional classification metrics.
 - **Random outreach.** Give all customers the same score so the shared seeded tie order selects customers uniformly without replacement. This is the no-information outreach benchmark. Report the realized results for the seeded selection separately from the theoretical averages, which use the actual contacted fraction after rounding down.
@@ -162,13 +176,16 @@ Both outreach baselines use the same 20% budget and seed 42 defaults as the trai
 │   ├── data_loader.py                 # Load and validate data
 │   ├── preprocessing.py               # Build feature preprocessing pipelines
 │   ├── train.py                       # Train and tune both classifiers
-│   ├── evaluate.py                    # Planned held-out evaluation
+│   ├── outreach.py                    # Shared fixed-budget ranking and scoring
+│   ├── baselines.py                   # Classification and outreach benchmarks
+│   ├── evaluate.py                    # Validate artifacts and score the held-out set
+│   ├── evaluation_figures.py           # Render evaluation figures
 │   └── predict.py                     # Planned customer scoring
 ├── models/                            # Saved model bundles
 ├── reports/
-│   ├── figures/                       # Intended destination for plots
-│   └── results/                       # Training reports and future test metrics
-├── tests/                             # Data preparation and model training tests
+│   ├── figures/                       # Held-out evaluation figures in PNG and PDF
+│   └── results/                       # Cross-validation and held-out evaluation JSON
+├── tests/                             # Data, training, outreach, baseline, and evaluation tests
 ├── requirements.txt
 └── README.md
 ```
