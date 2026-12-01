@@ -139,7 +139,17 @@ data/raw/telco-customer-churn.csv
 
 The raw CSV has zero duplicate rows or customer IDs. All 11 customers with blank `TotalCharges` (about 0.156% of raw records) have zero months of tenure. The loader validates every record, rejects malformed numeric values, and then excludes those with blank `TotalCharges` before partitioning. Exclusion avoids assigning an accumulated charge based on the median or assuming the actual charge was zero. This systematically excludes a small group of new customers, which limits what the analysis can say about that group. Other missing features still use the existing pipeline imputation, and service categories such as `No internet service` and `No phone service` are preserved.
 
-An always-stay majority-class baseline has **73.42% accuracy and 0% churn recall** across the cleaned dataset. We will also evaluate it on the held-out test set. The customer identifier will be excluded from model inputs.
+An always-stay majority-class baseline has **73.42% accuracy and 0% churn recall** across the cleaned dataset. The customer identifier will be excluded from model inputs.
+
+## Baselines for planned held-out evaluation
+
+The baseline functions are implemented and tested on synthetic data. Their comparison on the held-out partition is planned. [Baseline functions](src/baselines.py)
+
+- **Majority class.** Predict no churn for every customer and return a positive-class score of zero. This reproduces the proposal's always-stay rule for traditional classification metrics.
+- **Random outreach.** Give all customers the same score so the shared seeded tie order selects customers uniformly without replacement. This is the no-information outreach benchmark. Report the realized results for the seeded selection separately from the theoretical averages, which use the actual contacted fraction after rounding down.
+- **Contract rule.** Give customers on a month-to-month contract priority over all others using the `Contract` feature before one-hot encoding. These binary scores represent outreach priority. Missing contracts receive the same priority as other non-month-to-month contracts. When slots remain after selecting all month-to-month customers, the shared tie order fills them from the remaining customers. This provides a comparison with a simple non-ML retention strategy.
+
+Both outreach baselines use the same 20% budget and seed 42 defaults as the trained classifiers. Use the shared `outreach_metrics()` function for realized results. Undefined ratios are reported as zero.
 
 ## Project structure
 
@@ -198,7 +208,7 @@ The final report and presentation will compare those studies' data and evaluatio
 2. Encode `Churn` as `No = 0` and `Yes = 1`, exclude `customerID`, and create a reproducible, stratified 80/20 train/test split using seed 42.
 3. Use `build_preprocessor` to create an unfitted transformer for each model pipeline. It imputes numeric values using the training median, encodes categorical features, and scales numeric inputs for logistic regression. Fit all learned preprocessing inside each cross-validation training fold.
 4. Use the same stratified five-fold cross-validation splits for both models. Tune logistic regression regularization and tree depth and leaf size by mean Recall@20%. Then use out-of-fold training predictions to choose the highest-recall threshold for each selected model under the secondary 20% false-positive rate cap. Freeze both thresholds before testing.
-5. Evaluate once on the same held-out test set. Report accuracy, churn precision and recall, F1 score, ROC-AUC, confusion matrices, and ROC curves. Compare the models and the majority-class baseline, and report the actual false-alert rates for both models on the test set. The false-alert rate is the share of non-churners the model flags. Use the fixed outreach budget and tie rule above for the primary ranking comparison, and report calibration using held-out probabilities.
+5. Evaluate once on the same held-out test set. Report accuracy, churn precision and recall, F1 score, ROC-AUC, confusion matrices, and ROC curves. Compare the models with the majority-class baseline on classification metrics and with random outreach and the contract rule at the fixed outreach budget. Report both models' actual false-alert rates and calibration on the held-out set. The false-alert rate is the share of non-churners the model flags.
 6. Inspect logistic regression coefficients and decision tree splits. Explain how the models trade off missed churners and false alerts, and document what the data can show about associations with churn.
 
 ## Three-week roadmap
