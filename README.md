@@ -19,7 +19,7 @@ Retention teams can use risk flags to prioritize outreach. Missed churners lose 
 
 ## Current status
 
-Data preparation, model training, and held-out evaluation are implemented. The exploratory notebook audits the data and checks preprocessing. The evaluation command loads the frozen pipelines and writes metrics and figures for the reserved partition. [Held-out results](reports/results/evaluation.json)
+Data preparation, model training, held-out evaluation, and model interpretation are implemented. The evaluation command writes metrics and figures for the reserved partition. The interpretation command describes the fitted models using their saved training artifacts. [Held-out results](reports/results/evaluation.json) · [Model interpretation](reports/results/interpretation.json)
 
 The saved cross-validation report was regenerated on the cleaned 5,625-row training partition using mean Recall@20%. The referenced fitted bundle is generated locally and ignored by Git. Run the training command to generate a bundle in a fresh checkout. [Saved cross-validation report](reports/results/training_cv.json)
 
@@ -134,6 +134,22 @@ The primary comparison uses 281 contacts among 1,407 customers, with seed 42 to 
 
 The command writes `reports/results/evaluation.json` and five pairs of 300 dpi PNG and vector PDF figures under `reports/figures/`.
 
+### 7. Reproduce the model interpretation
+
+From the project root, use the same environment and trusted fitted bundle as for evaluation.
+
+```bash
+python -m src.interpret
+```
+
+The command checks the training report, bundle, and raw CSV fingerprint. It reads the fitted coefficients, preprocessing parameters, and tree structure without accessing held-out outcomes. It writes `reports/results/interpretation.json` and four pairs of 300 dpi PNG and vector PDF figures under `reports/figures/`. The complete tree figure is sized for zooming or large-format viewing. The terminal also prints the highest- and lowest-risk leaf paths.
+
+Logistic regression coefficients for numeric features use the standard deviations fitted after median imputation. The results include odds ratios for defined changes in months or dollars. The encoder retains every fitted category, so category comparisons subtract the coefficient of a named alternative within the same feature while holding other model inputs constant. The coefficient chart describes the transformed model. Correlation among tenure, monthly charges, and total charges limits what individual coefficients can tell us, and the chart provides no statistical significance tests.
+
+The tree uses unscaled numeric inputs after median imputation, with tenure measured in months and charges in dollars. Its leaf probabilities are churn frequencies among the **training** customers in each leaf. The separate held-out evaluation reports performance on independently reserved records. Impurity-based importance aggregates the contributions of all encoded categories within each original feature. It gives no direction of association and can favor features with more possible splits.
+
+Both models describe **predictive associations**. Establishing causes or estimating the chance that outreach will retain a customer requires intervention data, such as a randomized outreach trial. The predicted probability of churn answers a different question from the probability that an offer would work.
+
 ## Dataset
 
 Source: [Telco Customer Churn on Kaggle](https://www.kaggle.com/datasets/blastchar/telco-customer-churn).
@@ -180,12 +196,14 @@ Both outreach baselines use the same 20% budget and seed 42 defaults as the trai
 │   ├── baselines.py                   # Classification and outreach benchmarks
 │   ├── evaluate.py                    # Validate artifacts and score the held-out set
 │   ├── evaluation_figures.py           # Render evaluation figures
+│   ├── interpret.py                   # Read fitted coefficients and tree structure
+│   ├── interpretation_figures.py      # Render interpretation figures
 │   └── predict.py                     # Planned customer scoring
 ├── models/                            # Saved model bundles
 ├── reports/
-│   ├── figures/                       # Held-out evaluation figures in PNG and PDF
-│   └── results/                       # Cross-validation and held-out evaluation JSON
-├── tests/                             # Data, training, outreach, baseline, and evaluation tests
+│   ├── figures/                       # Evaluation and interpretation figures in PNG and PDF
+│   └── results/                       # Training, held-out evaluation, and interpretation JSON
+├── tests/                             # Data, training, scoring, evaluation, and interpretation tests
 ├── requirements.txt
 └── README.md
 ```
