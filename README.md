@@ -21,6 +21,8 @@ Retention teams can use risk flags to prioritize outreach. Missed churners lose 
 
 Data preparation and model training are implemented. The exploratory notebook audits the data and checks preprocessing. The training command tunes both classifiers, selects flagging thresholds, and saves the fitted pipelines. Held-out evaluation is planned for Week 3.
 
+**Saved training results are outdated.** The existing cross-validation report and its referenced model bundle were produced with the previous 5,634-row training partition. Regenerate them before evaluating either model on the new split. The raw CSV fingerprint alone cannot distinguish the two runs because the source file is the same. [Saved cross-validation report](reports/results/training_cv.json)
+
 ## How to run the project
 
 Run these commands from the repository folder that contains `README.md` and `requirements.txt`. Use Python 3.11.
@@ -72,7 +74,7 @@ The CSV is included in the repository at `data/raw/telco-customer-churn.csv`. If
 python -c "from src.data_loader import load_churn_data; data = load_churn_data(); print(data.shape); print(data['Churn'].value_counts())"
 ```
 
-Expect `(7043, 21)`, with 5,174 `No` labels and 1,869 `Yes` labels.
+Expect `(7032, 21)` after cleaning, with 5,163 `No` labels, 1,869 `Yes` labels, and zero missing `TotalCharges` values.
 
 ### 3. Run the exploratory notebook
 
@@ -85,7 +87,7 @@ print(sys.executable)
 
 The path should point inside the project's `.venv`. In the browser, choose **Run → Run All Cells**. In VS Code, click **Run All** in the notebook toolbar.
 
-You should see the data audit, a training-set churn chart, and the stratified split of **5,634 training records** (1,495 churners) and **1,409 held-out records** (374 churners). The last cell checks preprocessing for logistic regression and the decision tree.
+You should see the raw and cleaned data audit, a training-set churn chart, and the stratified split of **5,625 training records** (1,495 churners) and **1,407 held-out records** (374 churners). The last cell checks preprocessing for logistic regression and the decision tree.
 
 ### 4. Train and tune both models
 
@@ -124,16 +126,14 @@ If the bundled CSV is missing, download the Kaggle archive, extract `WA_Fn-UseC_
 data/raw/telco-customer-churn.csv
 ```
 
-The target distribution in the local dataset is:
+| Stage | Customers | Columns | Non-churners | Churners | Missing `TotalCharges` |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Raw CSV | 7,043 | 21 | 5,174 | 1,869 | 11 |
+| Cleaned dataset | 7,032 | 21 | 5,163 | 1,869 | 0 |
 
-| Churn | Customers | Share |
-| --- | ---: | ---: |
-| No | 5,174 | 73.46% |
-| Yes | 1,869 | 26.54% |
+The raw CSV has zero duplicate rows or customer IDs. All 11 customers with blank `TotalCharges` (about 0.156% of raw records) have zero months of tenure. The loader validates every record, rejects malformed numeric values, and then excludes those with blank `TotalCharges` before partitioning. Exclusion avoids assigning an accumulated charge based on the median or assuming the actual charge was zero. This systematically excludes a small group of new customers, which limits what the analysis can say about that group. Other missing features still use the existing pipeline imputation, and service categories such as `No internet service` and `No phone service` are preserved.
 
-The CSV audit found 11 blank `TotalCharges` entries and zero duplicate rows or customer IDs. The loader converts blank numeric fields to missing values and preserves service categories such as `No internet service` and `No phone service`.
-
-An always-stay majority-class baseline has **73.46% accuracy and 0% churn recall** on the full dataset. We will also evaluate it on the held-out test set. The customer identifier will be excluded from model inputs.
+An always-stay majority-class baseline has **73.42% accuracy and 0% churn recall** across the cleaned dataset. We will also evaluate it on the held-out test set. The customer identifier will be excluded from model inputs.
 
 ## Project structure
 
@@ -180,7 +180,7 @@ The final report and presentation will compare those studies' data and evaluatio
 ### Planned follow-up
 
 - **Existing approaches.** Cite the studies above in the final report's related-work section and on the presentation's existing-approaches slide.
-- **Primary operating point.** Fix the proposed 20% outreach budget before scoring the held-out set. For each model, rank customers by predicted churn probability and take the top 281 of 1,409 held-out customers, rounding down to stay within budget. Break ties using the same fixed-seed ordering of customer rows for both models, without using outcome labels.
+- **Primary operating point.** Fix the proposed 20% outreach budget before scoring the held-out set. For each model, rank customers by predicted churn probability and take the top 281 of 1,407 held-out customers, rounding down to stay within budget. Break ties using the same fixed-seed ordering of customer rows for both models, without using outcome labels.
 - **Outreach metrics.** Report **recall at 20%** (churners found divided by all actual churners), **precision at 20%** (churners found divided by customers selected), and the number of actual churners found. Include these in the evaluation section and slides. For the secondary comparison, use the thresholds selected under the 20% cap on false alerts among non-churners in out-of-fold training predictions. Report the actual held-out false-alert rates and contact counts at those thresholds.
 - **Probability calibration.** On the same held-out records, plot observed churn rates against mean predicted probabilities and report the Brier score for each model. Include the plot and scores in the evaluation section and summarize them on the evaluation slide.
 - **Optional cost sensitivity.** If included in the final report, label outreach cost, the assumed share of contacted churners who would stay because of the offer, and the value per retained customer as hypothetical inputs. Show how the estimated net value varies as those assumptions change.
@@ -188,7 +188,7 @@ The final report and presentation will compare those studies' data and evaluatio
 
 ## Modeling and evaluation workflow
 
-1. Validate column names, customer IDs, data types, duplicates, and missing values. Convert `TotalCharges` to numeric and handle blank or invalid values explicitly.
+1. Validate column names, customer IDs, data types, duplicates, and missing values. Reject malformed numeric values, then exclude records with blank `TotalCharges` before splitting.
 2. Encode `Churn` as `No = 0` and `Yes = 1`, exclude `customerID`, and create a reproducible, stratified 80/20 train/test split using seed 42.
 3. Use `build_preprocessor` to create an unfitted transformer for each model pipeline. It imputes numeric values using the training median, encodes categorical features, and scales numeric inputs for logistic regression. Fit all learned preprocessing inside each cross-validation training fold.
 4. Use the same stratified five-fold cross-validation splits for both models. Tune the regularization strength for logistic regression and the maximum depth and minimum leaf size for the tree. Use out-of-fold training predictions to choose the highest-recall threshold for each model under the shared 20% false-alert cap. Freeze both thresholds before testing.

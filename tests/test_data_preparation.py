@@ -11,17 +11,31 @@ def data():
     return load_churn_data()
 
 
-def test_bundled_csv_and_blank_total_charges(data):
-    assert data.shape == (7043, 21)
-    assert data["Churn"].value_counts().to_dict() == {"No": 5174, "Yes": 1869}
+def test_cleaned_bundled_data(data):
+    assert data.shape == (7032, 21)
+    assert data["Churn"].value_counts().to_dict() == {"No": 5163, "Yes": 1869}
     assert data["customerID"].is_unique
     assert not data.duplicated().any()
-    assert data.isna().sum().loc[lambda counts: counts > 0].to_dict() == {
-        "TotalCharges": 11
-    }
+    assert data["TotalCharges"].notna().all()
     assert pd.api.types.is_numeric_dtype(data["TotalCharges"])
     assert "No internet service" in data["OnlineSecurity"].values
     assert "No phone service" in data["MultipleLines"].values
+
+
+def test_loader_drops_blank_total_charges_and_preserves_valid_records(tmp_path):
+    raw = pd.read_csv(DATA_PATH, dtype=str, keep_default_na=False, nrows=4)
+    raw["TotalCharges"] = ["", " ", "0", "42.5"]
+    raw.at[2, "MonthlyCharges"] = ""
+    raw.at[3, "Contract"] = ""
+    csv_path = tmp_path / "churn.csv"
+    raw.to_csv(csv_path, index=False)
+
+    cleaned = load_churn_data(csv_path)
+
+    assert cleaned["customerID"].tolist() == raw["customerID"].iloc[2:].tolist()
+    assert cleaned["TotalCharges"].tolist() == [0, 42.5]
+    assert pd.isna(cleaned.at[0, "MonthlyCharges"])
+    assert pd.isna(cleaned.at[1, "Contract"])
 
 
 @pytest.mark.parametrize(
@@ -60,6 +74,8 @@ def test_loader_rejects_invalid_records(tmp_path, problem, message):
             "fractional tenure": ("tenure", "1.5"),
         }[problem]
         raw.at[1, column] = value
+        if column != "TotalCharges":
+            raw.at[1, "TotalCharges"] = " "
     csv_path = tmp_path / "churn.csv"
     raw.to_csv(csv_path, index=False)
 
@@ -73,14 +89,14 @@ def test_stratified_split_is_reproducible_and_excludes_target_and_id(data):
     for first, second in zip(split, split_churn_data(data)):
         assert first.equals(second)
 
-    assert (len(X_train), len(X_test)) == (5634, 1409)
+    assert (len(X_train), len(X_test)) == (5625, 1407)
     assert X_train.index.intersection(X_test.index).empty
     assert X_train.index.union(X_test.index).equals(data.index)
     assert X_train.index.equals(y_train.index)
     assert X_test.index.equals(y_test.index)
     assert {"Churn", "customerID"}.isdisjoint(X_train.columns)
-    assert y_train.value_counts().to_dict() == {0: 4139, 1: 1495}
-    assert y_test.value_counts().to_dict() == {0: 1035, 1: 374}
+    assert y_train.value_counts().to_dict() == {0: 4130, 1: 1495}
+    assert y_test.value_counts().to_dict() == {0: 1033, 1: 374}
     assert y_train.equals(data.loc[X_train.index, "Churn"].map({"No": 0, "Yes": 1}))
 
 

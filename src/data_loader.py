@@ -1,4 +1,4 @@
-"""Load and validate the raw IBM Telco Customer Churn CSV."""
+"""Load, validate, and clean the raw IBM Telco Customer Churn CSV."""
 
 from pathlib import Path
 
@@ -24,7 +24,7 @@ EXPECTED_COLUMNS = {ID_COLUMN, TARGET_COLUMN,
 
 
 def load_churn_data(path: str | Path = DATA_PATH) -> pd.DataFrame:
-    """Return validated customer records with numeric charges and raw churn labels."""
+    """Return validated records with observed TotalCharges and raw churn labels."""
     data = pd.read_csv(path, dtype=str, keep_default_na=False)
     missing_columns = EXPECTED_COLUMNS - set(data.columns)
     extra_columns = set(data.columns) - EXPECTED_COLUMNS
@@ -69,4 +69,4 @@ def load_churn_data(path: str | Path = DATA_PATH) -> pd.DataFrame:
         values = data[column].astype(object)
         data[column] = values.mask(values.eq(""), np.nan)
 
-    return data
+    return data.dropna(subset=["TotalCharges"]).reset_index(drop=True)
