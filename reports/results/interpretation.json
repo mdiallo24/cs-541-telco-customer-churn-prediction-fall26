@@ -1,0 +1,1491 @@
+{
+  "training_artifacts": {
+    "training_report": "training_cv.json",
+    "training_report_sha256": "0efb67e050d2173c69087891a27d27b79a907b543195b955e4cf09fab4b4e7f0",
+    "model_bundle": "churn_training_96bb132910064f4bb06e8d473124f296.joblib",
+    "model_bundle_sha256": "a8f7539d0f420a5f237672180aa5c99fed128c9452e24356aa232084207b590b",
+    "dataset_sha256": "88be4b93fbe0cc83421af1c503794c97c342eca914c1576db7c276e61d61358a"
+  },
+  "logistic_regression": {
+    "intercept": -0.4304595515656008,
+    "coefficients": [
+      {
+        "transformed_feature": "numeric__tenure",
+        "source_feature": "tenure",
+        "category": null,
+        "coefficient": -1.4066233800239079,
+        "magnitude": 1.4066233800239079,
+        "direction": "negative",
+        "exp_coefficient": 0.24496905561566631
+      },
+      {
+        "transformed_feature": "numeric__MonthlyCharges",
+        "source_feature": "MonthlyCharges",
+        "category": null,
+        "coefficient": -2.259920939312272,
+        "magnitude": 2.259920939312272,
+        "direction": "negative",
+        "exp_coefficient": 0.10435873510198923
+      },
+      {
+        "transformed_feature": "numeric__TotalCharges",
+        "source_feature": "TotalCharges",
+        "category": null,
+        "coefficient": 0.6988578334846784,
+        "magnitude": 0.6988578334846784,
+        "direction": "positive",
+        "exp_coefficient": 2.0114539795727815
+      },
+      {
+        "transformed_feature": "categorical__gender_Female",
+        "source_feature": "gender",
+        "category": "Female",
+        "coefficient": -0.2012777205729438,
+        "magnitude": 0.2012777205729438,
+        "direction": "negative",
+        "exp_coefficient": 0.8176853119840987
+      },
+      {
+        "transformed_feature": "categorical__gender_Male",
+        "source_feature": "gender",
+        "category": "Male",
+        "coefficient": -0.22233695416504623,
+        "magnitude": 0.22233695416504623,
+        "direction": "negative",
+        "exp_coefficient": 0.8006455380288988
+      },
+      {
+        "transformed_feature": "categorical__SeniorCitizen_0",
+        "source_feature": "SeniorCitizen",
+        "category": "0",
+        "coefficient": -0.31013331447573017,
+        "magnitude": 0.31013331447573017,
+        "direction": "negative",
+        "exp_coefficient": 0.7333491836452392
+      },
+      {
+        "transformed_feature": "categorical__SeniorCitizen_1",
+        "source_feature": "SeniorCitizen",
+        "category": "1",
+        "coefficient": -0.11348136026223105,
+        "magnitude": 0.11348136026223105,
+        "direction": "negative",
+        "exp_coefficient": 0.8927208363383928
+      },
+      {
+        "transformed_feature": "categorical__Partner_No",
+        "source_feature": "Partner",
+        "category": "No",
+        "coefficient": -0.19786069508407805,
+        "magnitude": 0.19786069508407805,
+        "direction": "negative",
+        "exp_coefficient": 0.820484142651608
+      },
+      {
+        "transformed_feature": "categorical__Partner_Yes",
+        "source_feature": "Partner",
+        "category": "Yes",
+        "coefficient": -0.22575397965384575,
+        "magnitude": 0.22575397965384575,
+        "direction": "negative",
+        "exp_coefficient": 0.7979143806925066
+      },
+      {
+        "transformed_feature": "categorical__Dependents_No",
+        "source_feature": "Dependents",
+        "category": "No",
+        "coefficient": -0.0977372552666691,
+        "magnitude": 0.0977372552666691,
+        "direction": "negative",
+        "exp_coefficient": 0.9068871522762642
+      },
+      {
+        "transformed_feature": "categorical__Dependents_Yes",
+        "source_feature": "Dependents",
+        "category": "Yes",
+        "coefficient": -0.32587741947124854,
+        "magnitude": 0.32587741947124854,
+        "direction": "negative",
+        "exp_coefficient": 0.7218936721163857
+      },
+      {
+        "transformed_feature": "categorical__PhoneService_No",
+        "source_feature": "PhoneService",
+        "category": "No",
+        "coefficient": -0.5180584579859726,
+        "magnitude": 0.5180584579859726,
+        "direction": "negative",
+        "exp_coefficient": 0.5956759558658167
+      },
+      {
+        "transformed_feature": "categorical__PhoneService_Yes",
+        "source_feature": "PhoneService",
+        "category": "Yes",
+        "coefficient": 0.09444378324798076,
+        "magnitude": 0.09444378324798076,
+        "direction": "positive",
+        "exp_coefficient": 1.0990473765224618
+      },
+      {
+        "transformed_feature": "categorical__MultipleLines_No",
+        "source_feature": "MultipleLines",
+        "category": "No",
+        "coefficient": -0.2857810886960204,
+        "magnitude": 0.2857810886960204,
+        "direction": "negative",
+        "exp_coefficient": 0.751427093828151
+      },
+      {
+        "transformed_feature": "categorical__MultipleLines_No phone service",
+        "source_feature": "MultipleLines",
+        "category": "No phone service",
+        "coefficient": -0.5180584579859726,
+        "magnitude": 0.5180584579859726,
+        "direction": "negative",
+        "exp_coefficient": 0.5956759558658167
+      },
+      {
+        "transformed_feature": "categorical__MultipleLines_Yes",
+        "source_feature": "MultipleLines",
+        "category": "Yes",
+        "coefficient": 0.38022487194406096,
+        "magnitude": 0.38022487194406096,
+        "direction": "positive",
+        "exp_coefficient": 1.462613453187351
+      },
+      {
+        "transformed_feature": "categorical__InternetService_DSL",
+        "source_feature": "InternetService",
+        "category": "DSL",
+        "coefficient": -1.2069493398661177,
+        "magnitude": 1.2069493398661177,
+        "direction": "negative",
+        "exp_coefficient": 0.29910836698492926
+      },
+      {
+        "transformed_feature": "categorical__InternetService_Fiber optic",
+        "source_feature": "InternetService",
+        "category": "Fiber optic",
+        "coefficient": 1.416351040235611,
+        "magnitude": 1.416351040235611,
+        "direction": "positive",
+        "exp_coefficient": 4.122051763442006
+      },
+      {
+        "transformed_feature": "categorical__InternetService_No",
+        "source_feature": "InternetService",
+        "category": "No",
+        "coefficient": -0.6330163751073815,
+        "magnitude": 0.6330163751073815,
+        "direction": "negative",
+        "exp_coefficient": 0.5309877248199112
+      },
+      {
+        "transformed_feature": "categorical__OnlineSecurity_No",
+        "source_feature": "OnlineSecurity",
+        "category": "No",
+        "coefficient": 0.1410878690351267,
+        "magnitude": 0.1410878690351267,
+        "direction": "positive",
+        "exp_coefficient": 1.15152582700277
+      },
+      {
+        "transformed_feature": "categorical__OnlineSecurity_No internet service",
+        "source_feature": "OnlineSecurity",
+        "category": "No internet service",
+        "coefficient": -0.6330163751073815,
+        "magnitude": 0.6330163751073815,
+        "direction": "negative",
+        "exp_coefficient": 0.5309877248199112
+      },
+      {
+        "transformed_feature": "categorical__OnlineSecurity_Yes",
+        "source_feature": "OnlineSecurity",
+        "category": "Yes",
+        "coefficient": 0.06831383133434314,
+        "magnitude": 0.06831383133434314,
+        "direction": "positive",
+        "exp_coefficient": 1.0707012753674798
+      },
+      {
+        "transformed_feature": "categorical__OnlineBackup_No",
+        "source_feature": "OnlineBackup",
+        "category": "No",
+        "coefficient": 0.021054629960288295,
+        "magnitude": 0.021054629960288295,
+        "direction": "positive",
+        "exp_coefficient": 1.0212778424815672
+      },
+      {
+        "transformed_feature": "categorical__OnlineBackup_No internet service",
+        "source_feature": "OnlineBackup",
+        "category": "No internet service",
+        "coefficient": -0.6330163751073815,
+        "magnitude": 0.6330163751073815,
+        "direction": "negative",
+        "exp_coefficient": 0.5309877248199112
+      },
+      {
+        "transformed_feature": "categorical__OnlineBackup_Yes",
+        "source_feature": "OnlineBackup",
+        "category": "Yes",
+        "coefficient": 0.18834707040915927,
+        "magnitude": 0.18834707040915927,
+        "direction": "positive",
+        "exp_coefficient": 1.2072524442462713
+      },
+      {
+        "transformed_feature": "categorical__DeviceProtection_No",
+        "source_feature": "DeviceProtection",
+        "category": "No",
+        "coefficient": -0.08258146245269193,
+        "magnitude": 0.08258146245269193,
+        "direction": "negative",
+        "exp_coefficient": 0.9207364293538397
+      },
+      {
+        "transformed_feature": "categorical__DeviceProtection_No internet service",
+        "source_feature": "DeviceProtection",
+        "category": "No internet service",
+        "coefficient": -0.6330163751073815,
+        "magnitude": 0.6330163751073815,
+        "direction": "negative",
+        "exp_coefficient": 0.5309877248199112
+      },
+      {
+        "transformed_feature": "categorical__DeviceProtection_Yes",
+        "source_feature": "DeviceProtection",
+        "category": "Yes",
+        "coefficient": 0.2919831628221345,
+        "magnitude": 0.2919831628221345,
+        "direction": "positive",
+        "exp_coefficient": 1.3390804711134159
+      },
+      {
+        "transformed_feature": "categorical__TechSupport_No",
+        "source_feature": "TechSupport",
+        "category": "No",
+        "coefficient": 0.1192436914645208,
+        "magnitude": 0.1192436914645208,
+        "direction": "positive",
+        "exp_coefficient": 1.126644438471087
+      },
+      {
+        "transformed_feature": "categorical__TechSupport_No internet service",
+        "source_feature": "TechSupport",
+        "category": "No internet service",
+        "coefficient": -0.6330163751073815,
+        "magnitude": 0.6330163751073815,
+        "direction": "negative",
+        "exp_coefficient": 0.5309877248199112
+      },
+      {
+        "transformed_feature": "categorical__TechSupport_Yes",
+        "source_feature": "TechSupport",
+        "category": "Yes",
+        "coefficient": 0.09015800890493457,
+        "magnitude": 0.09015800890493457,
+        "direction": "positive",
+        "exp_coefficient": 1.0943471866453285
+      },
+      {
+        "transformed_feature": "categorical__StreamingTV_No",
+        "source_feature": "StreamingTV",
+        "category": "No",
+        "coefficient": -0.3821797260128486,
+        "magnitude": 0.3821797260128486,
+        "direction": "negative",
+        "exp_coefficient": 0.6823724021128147
+      },
+      {
+        "transformed_feature": "categorical__StreamingTV_No internet service",
+        "source_feature": "StreamingTV",
+        "category": "No internet service",
+        "coefficient": -0.6330163751073815,
+        "magnitude": 0.6330163751073815,
+        "direction": "negative",
+        "exp_coefficient": 0.5309877248199112
+      },
+      {
+        "transformed_feature": "categorical__StreamingTV_Yes",
+        "source_feature": "StreamingTV",
+        "category": "Yes",
+        "coefficient": 0.5915814263822652,
+        "magnitude": 0.5915814263822652,
+        "direction": "positive",
+        "exp_coefficient": 1.8068435472666635
+      },
+      {
+        "transformed_feature": "categorical__StreamingMovies_No",
+        "source_feature": "StreamingMovies",
+        "category": "No",
+        "coefficient": -0.3691423833400425,
+        "magnitude": 0.3691423833400425,
+        "direction": "negative",
+        "exp_coefficient": 0.6913269699992848
+      },
+      {
+        "transformed_feature": "categorical__StreamingMovies_No internet service",
+        "source_feature": "StreamingMovies",
+        "category": "No internet service",
+        "coefficient": -0.6330163751073815,
+        "magnitude": 0.6330163751073815,
+        "direction": "negative",
+        "exp_coefficient": 0.5309877248199112
+      },
+      {
+        "transformed_feature": "categorical__StreamingMovies_Yes",
+        "source_feature": "StreamingMovies",
+        "category": "Yes",
+        "coefficient": 0.5785440837094877,
+        "magnitude": 0.5785440837094877,
+        "direction": "positive",
+        "exp_coefficient": 1.783440000310856
+      },
+      {
+        "transformed_feature": "categorical__Contract_Month-to-month",
+        "source_feature": "Contract",
+        "category": "Month-to-month",
+        "coefficient": 0.5789779680663013,
+        "magnitude": 0.5789779680663013,
+        "direction": "positive",
+        "exp_coefficient": 1.7842139749239028
+      },
+      {
+        "transformed_feature": "categorical__Contract_One year",
+        "source_feature": "Contract",
+        "category": "One year",
+        "coefficient": -0.18259945612233847,
+        "magnitude": 0.18259945612233847,
+        "direction": "negative",
+        "exp_coefficient": 0.8331017827350482
+      },
+      {
+        "transformed_feature": "categorical__Contract_Two year",
+        "source_feature": "Contract",
+        "category": "Two year",
+        "coefficient": -0.8199931866818301,
+        "magnitude": 0.8199931866818301,
+        "direction": "negative",
+        "exp_coefficient": 0.44043465531721626
+      },
+      {
+        "transformed_feature": "categorical__PaperlessBilling_No",
+        "source_feature": "PaperlessBilling",
+        "category": "No",
+        "coefficient": -0.35616178817704525,
+        "magnitude": 0.35616178817704525,
+        "direction": "negative",
+        "exp_coefficient": 0.7003593012140406
+      },
+      {
+        "transformed_feature": "categorical__PaperlessBilling_Yes",
+        "source_feature": "PaperlessBilling",
+        "category": "Yes",
+        "coefficient": -0.0674528865608863,
+        "magnitude": 0.0674528865608863,
+        "direction": "negative",
+        "exp_coefficient": 0.9347717598909934
+      },
+      {
+        "transformed_feature": "categorical__PaymentMethod_Bank transfer (automatic)",
+        "source_feature": "PaymentMethod",
+        "category": "Bank transfer (automatic)",
+        "coefficient": -0.23349788795325616,
+        "magnitude": 0.23349788795325616,
+        "direction": "negative",
+        "exp_coefficient": 0.7917592679710653
+      },
+      {
+        "transformed_feature": "categorical__PaymentMethod_Credit card (automatic)",
+        "source_feature": "PaymentMethod",
+        "category": "Credit card (automatic)",
+        "coefficient": -0.18821387840108444,
+        "magnitude": 0.18821387840108444,
+        "direction": "negative",
+        "exp_coefficient": 0.8284375033946949
+      },
+      {
+        "transformed_feature": "categorical__PaymentMethod_Electronic check",
+        "source_feature": "PaymentMethod",
+        "category": "Electronic check",
+        "coefficient": 0.1524212630221159,
+        "magnitude": 0.1524212630221159,
+        "direction": "positive",
+        "exp_coefficient": 1.1646507574034581
+      },
+      {
+        "transformed_feature": "categorical__PaymentMethod_Mailed check",
+        "source_feature": "PaymentMethod",
+        "category": "Mailed check",
+        "coefficient": -0.15432417140572943,
+        "magnitude": 0.15432417140572943,
+        "direction": "negative",
+        "exp_coefficient": 0.8569941629745621
+      }
+    ],
+    "numeric_scaling": [
+      {
+        "feature": "tenure",
+        "fitted_mean": 32.562311111111114,
+        "fitted_standard_deviation": 24.5402396436929,
+        "scaler_divisor": 24.5402396436929,
+        "odds_ratio_per_standard_deviation": 0.24496905561566631,
+        "original_unit_change": 12,
+        "units": "months",
+        "odds_ratio_for_original_unit_change": 0.5026663360988785
+      },
+      {
+        "feature": "MonthlyCharges",
+        "fitted_mean": 64.99931555555555,
+        "fitted_standard_deviation": 30.105965373777526,
+        "scaler_divisor": 30.105965373777526,
+        "odds_ratio_per_standard_deviation": 0.10435873510198923,
+        "original_unit_change": 10,
+        "units": "USD",
+        "odds_ratio_for_original_unit_change": 0.4720570037759502
+      },
+      {
+        "feature": "TotalCharges",
+        "fitted_mean": 2301.83952,
+        "fitted_standard_deviation": 2275.383801039277,
+        "scaler_divisor": 2275.383801039277,
+        "odds_ratio_per_standard_deviation": 2.0114539795727815,
+        "original_unit_change": 100,
+        "units": "USD",
+        "odds_ratio_for_original_unit_change": 1.031190380458598
+      }
+    ],
+    "categorical_contrasts": [
+      {
+        "feature": "Contract",
+        "category": "Month-to-month",
+        "reference_category": "Two year",
+        "coefficient_difference": 1.3989711547481314,
+        "odds_ratio": 4.051029939137851,
+        "comparison": "All other model inputs held constant."
+      },
+      {
+        "feature": "Contract",
+        "category": "One year",
+        "reference_category": "Two year",
+        "coefficient_difference": 0.6373937305594917,
+        "odds_ratio": 1.8915445746089612,
+        "comparison": "All other model inputs held constant."
+      },
+      {
+        "feature": "InternetService",
+        "category": "Fiber optic",
+        "reference_category": "DSL",
+        "coefficient_difference": 2.6233003801017287,
+        "odds_ratio": 13.78113158449258,
+        "comparison": "All other model inputs held constant."
+      },
+      {
+        "feature": "PaymentMethod",
+        "category": "Electronic check",
+        "reference_category": "Mailed check",
+        "coefficient_difference": 0.3067454344278453,
+        "odds_ratio": 1.3589949707020679,
+        "comparison": "All other model inputs held constant."
+      },
+      {
+        "feature": "PaymentMethod",
+        "category": "Electronic check",
+        "reference_category": "Bank transfer (automatic)",
+        "coefficient_difference": 0.38591915097537205,
+        "odds_ratio": 1.4709657398617533,
+        "comparison": "All other model inputs held constant."
+      },
+      {
+        "feature": "PaymentMethod",
+        "category": "Electronic check",
+        "reference_category": "Credit card (automatic)",
+        "coefficient_difference": 0.34063514142320034,
+        "odds_ratio": 1.4058402144169713,
+        "comparison": "All other model inputs held constant."
+      },
+      {
+        "feature": "OnlineSecurity",
+        "category": "Yes",
+        "reference_category": "No",
+        "coefficient_difference": -0.07277403770078357,
+        "odds_ratio": 0.9298109085007126,
+        "comparison": "All other model inputs held constant.",
+        "scope": "Customers with internet service."
+      },
+      {
+        "feature": "TechSupport",
+        "category": "Yes",
+        "reference_category": "No",
+        "coefficient_difference": -0.029085682559586226,
+        "odds_ratio": 0.9713332345832307,
+        "comparison": "All other model inputs held constant.",
+        "scope": "Customers with internet service."
+      }
+    ],
+    "strongest_positive": [
+      {
+        "transformed_feature": "categorical__InternetService_Fiber optic",
+        "source_feature": "InternetService",
+        "category": "Fiber optic",
+        "coefficient": 1.416351040235611,
+        "magnitude": 1.416351040235611,
+        "direction": "positive",
+        "exp_coefficient": 4.122051763442006
+      },
+      {
+        "transformed_feature": "numeric__TotalCharges",
+        "source_feature": "TotalCharges",
+        "category": null,
+        "coefficient": 0.6988578334846784,
+        "magnitude": 0.6988578334846784,
+        "direction": "positive",
+        "exp_coefficient": 2.0114539795727815
+      },
+      {
+        "transformed_feature": "categorical__StreamingTV_Yes",
+        "source_feature": "StreamingTV",
+        "category": "Yes",
+        "coefficient": 0.5915814263822652,
+        "magnitude": 0.5915814263822652,
+        "direction": "positive",
+        "exp_coefficient": 1.8068435472666635
+      },
+      {
+        "transformed_feature": "categorical__Contract_Month-to-month",
+        "source_feature": "Contract",
+        "category": "Month-to-month",
+        "coefficient": 0.5789779680663013,
+        "magnitude": 0.5789779680663013,
+        "direction": "positive",
+        "exp_coefficient": 1.7842139749239028
+      },
+      {
+        "transformed_feature": "categorical__StreamingMovies_Yes",
+        "source_feature": "StreamingMovies",
+        "category": "Yes",
+        "coefficient": 0.5785440837094877,
+        "magnitude": 0.5785440837094877,
+        "direction": "positive",
+        "exp_coefficient": 1.783440000310856
+      },
+      {
+        "transformed_feature": "categorical__MultipleLines_Yes",
+        "source_feature": "MultipleLines",
+        "category": "Yes",
+        "coefficient": 0.38022487194406096,
+        "magnitude": 0.38022487194406096,
+        "direction": "positive",
+        "exp_coefficient": 1.462613453187351
+      }
+    ],
+    "strongest_negative": [
+      {
+        "transformed_feature": "numeric__MonthlyCharges",
+        "source_feature": "MonthlyCharges",
+        "category": null,
+        "coefficient": -2.259920939312272,
+        "magnitude": 2.259920939312272,
+        "direction": "negative",
+        "exp_coefficient": 0.10435873510198923
+      },
+      {
+        "transformed_feature": "numeric__tenure",
+        "source_feature": "tenure",
+        "category": null,
+        "coefficient": -1.4066233800239079,
+        "magnitude": 1.4066233800239079,
+        "direction": "negative",
+        "exp_coefficient": 0.24496905561566631
+      },
+      {
+        "transformed_feature": "categorical__InternetService_DSL",
+        "source_feature": "InternetService",
+        "category": "DSL",
+        "coefficient": -1.2069493398661177,
+        "magnitude": 1.2069493398661177,
+        "direction": "negative",
+        "exp_coefficient": 0.29910836698492926
+      },
+      {
+        "transformed_feature": "categorical__Contract_Two year",
+        "source_feature": "Contract",
+        "category": "Two year",
+        "coefficient": -0.8199931866818301,
+        "magnitude": 0.8199931866818301,
+        "direction": "negative",
+        "exp_coefficient": 0.44043465531721626
+      },
+      {
+        "transformed_feature": "categorical__InternetService_No",
+        "source_feature": "InternetService",
+        "category": "No",
+        "coefficient": -0.6330163751073815,
+        "magnitude": 0.6330163751073815,
+        "direction": "negative",
+        "exp_coefficient": 0.5309877248199112
+      },
+      {
+        "transformed_feature": "categorical__OnlineSecurity_No internet service",
+        "source_feature": "OnlineSecurity",
+        "category": "No internet service",
+        "coefficient": -0.6330163751073815,
+        "magnitude": 0.6330163751073815,
+        "direction": "negative",
+        "exp_coefficient": 0.5309877248199112
+      }
+    ]
+  },
+  "decision_tree": {
+    "depth": 4,
+    "leaf_count": 16,
+    "node_count": 31,
+    "nodes": [
+      {
+        "node_id": 0,
+        "training_samples": 5625,
+        "estimated_churn_probability": 0.2657777777777778,
+        "split": {
+          "transformed_feature": "categorical__Contract_Month-to-month",
+          "source_feature": "Contract",
+          "category": "Month-to-month",
+          "threshold": 0.5,
+          "left_node": 1,
+          "right_node": 16,
+          "units": null,
+          "left_condition": "Contract ≠ Month-to-month",
+          "right_condition": "Contract = Month-to-month"
+        }
+      },
+      {
+        "node_id": 1,
+        "training_samples": 2540,
+        "estimated_churn_probability": 0.06535433070866142,
+        "split": {
+          "transformed_feature": "numeric__MonthlyCharges",
+          "source_feature": "MonthlyCharges",
+          "category": null,
+          "threshold": 93.67499923706055,
+          "left_node": 2,
+          "right_node": 9,
+          "units": "USD",
+          "left_condition": "MonthlyCharges ≤ 93.675",
+          "right_condition": "MonthlyCharges > 93.675"
+        }
+      },
+      {
+        "node_id": 2,
+        "training_samples": 1906,
+        "estimated_churn_probability": 0.037250786988457504,
+        "split": {
+          "transformed_feature": "categorical__Contract_Two year",
+          "source_feature": "Contract",
+          "category": "Two year",
+          "threshold": 0.5,
+          "left_node": 3,
+          "right_node": 6,
+          "units": null,
+          "left_condition": "Contract ≠ Two year",
+          "right_condition": "Contract = Two year"
+        }
+      },
+      {
+        "node_id": 3,
+        "training_samples": 865,
+        "estimated_churn_probability": 0.06589595375722543,
+        "split": {
+          "transformed_feature": "categorical__StreamingMovies_Yes",
+          "source_feature": "StreamingMovies",
+          "category": "Yes",
+          "threshold": 0.5,
+          "left_node": 4,
+          "right_node": 5,
+          "units": null,
+          "left_condition": "StreamingMovies ≠ Yes",
+          "right_condition": "StreamingMovies = Yes"
+        }
+      },
+      {
+        "node_id": 4,
+        "training_samples": 631,
+        "estimated_churn_probability": 0.042789223454833596
+      },
+      {
+        "node_id": 5,
+        "training_samples": 234,
+        "estimated_churn_probability": 0.1282051282051282
+      },
+      {
+        "node_id": 6,
+        "training_samples": 1041,
+        "estimated_churn_probability": 0.013448607108549471,
+        "split": {
+          "transformed_feature": "categorical__PaymentMethod_Electronic check",
+          "source_feature": "PaymentMethod",
+          "category": "Electronic check",
+          "threshold": 0.5,
+          "left_node": 7,
+          "right_node": 8,
+          "units": null,
+          "left_condition": "PaymentMethod ≠ Electronic check",
+          "right_condition": "PaymentMethod = Electronic check"
+        }
+      },
+      {
+        "node_id": 7,
+        "training_samples": 965,
+        "estimated_churn_probability": 0.010362694300518135
+      },
+      {
+        "node_id": 8,
+        "training_samples": 76,
+        "estimated_churn_probability": 0.05263157894736842
+      },
+      {
+        "node_id": 9,
+        "training_samples": 634,
+        "estimated_churn_probability": 0.1498422712933754,
+        "split": {
+          "transformed_feature": "categorical__Contract_One year",
+          "source_feature": "Contract",
+          "category": "One year",
+          "threshold": 0.5,
+          "left_node": 10,
+          "right_node": 13,
+          "units": null,
+          "left_condition": "Contract ≠ One year",
+          "right_condition": "Contract = One year"
+        }
+      },
+      {
+        "node_id": 10,
+        "training_samples": 317,
+        "estimated_churn_probability": 0.08201892744479496,
+        "split": {
+          "transformed_feature": "numeric__TotalCharges",
+          "source_feature": "TotalCharges",
+          "category": null,
+          "threshold": 7755.599853515625,
+          "left_node": 11,
+          "right_node": 12,
+          "units": "USD",
+          "left_condition": "TotalCharges ≤ 7755.6",
+          "right_condition": "TotalCharges > 7755.6"
+        }
+      },
+      {
+        "node_id": 11,
+        "training_samples": 224,
+        "estimated_churn_probability": 0.11607142857142858
+      },
+      {
+        "node_id": 12,
+        "training_samples": 93,
+        "estimated_churn_probability": 0.0
+      },
+      {
+        "node_id": 13,
+        "training_samples": 317,
+        "estimated_churn_probability": 0.21766561514195584,
+        "split": {
+          "transformed_feature": "categorical__Dependents_Yes",
+          "source_feature": "Dependents",
+          "category": "Yes",
+          "threshold": 0.5,
+          "left_node": 14,
+          "right_node": 15,
+          "units": null,
+          "left_condition": "Dependents ≠ Yes",
+          "right_condition": "Dependents = Yes"
+        }
+      },
+      {
+        "node_id": 14,
+        "training_samples": 234,
+        "estimated_churn_probability": 0.25213675213675213
+      },
+      {
+        "node_id": 15,
+        "training_samples": 83,
+        "estimated_churn_probability": 0.12048192771084337
+      },
+      {
+        "node_id": 16,
+        "training_samples": 3085,
+        "estimated_churn_probability": 0.43079416531604536,
+        "split": {
+          "transformed_feature": "categorical__InternetService_Fiber optic",
+          "source_feature": "InternetService",
+          "category": "Fiber optic",
+          "threshold": 0.5,
+          "left_node": 17,
+          "right_node": 24,
+          "units": null,
+          "left_condition": "InternetService ≠ Fiber optic",
+          "right_condition": "InternetService = Fiber optic"
+        }
+      },
+      {
+        "node_id": 17,
+        "training_samples": 1390,
+        "estimated_churn_probability": 0.28489208633093527,
+        "split": {
+          "transformed_feature": "numeric__tenure",
+          "source_feature": "tenure",
+          "category": null,
+          "threshold": 5.5,
+          "left_node": 18,
+          "right_node": 21,
+          "units": "months",
+          "left_condition": "tenure ≤ 5.5",
+          "right_condition": "tenure > 5.5"
+        }
+      },
+      {
+        "node_id": 18,
+        "training_samples": 588,
+        "estimated_churn_probability": 0.4200680272108844,
+        "split": {
+          "transformed_feature": "categorical__TechSupport_No",
+          "source_feature": "TechSupport",
+          "category": "No",
+          "threshold": 0.5,
+          "left_node": 19,
+          "right_node": 20,
+          "units": null,
+          "left_condition": "TechSupport ≠ No",
+          "right_condition": "TechSupport = No"
+        }
+      },
+      {
+        "node_id": 19,
+        "training_samples": 286,
+        "estimated_churn_probability": 0.2867132867132867
+      },
+      {
+        "node_id": 20,
+        "training_samples": 302,
+        "estimated_churn_probability": 0.5463576158940397
+      },
+      {
+        "node_id": 21,
+        "training_samples": 802,
+        "estimated_churn_probability": 0.185785536159601,
+        "split": {
+          "transformed_feature": "categorical__PhoneService_Yes",
+          "source_feature": "PhoneService",
+          "category": "Yes",
+          "threshold": 0.5,
+          "left_node": 22,
+          "right_node": 23,
+          "units": null,
+          "left_condition": "PhoneService ≠ Yes",
+          "right_condition": "PhoneService = Yes"
+        }
+      },
+      {
+        "node_id": 22,
+        "training_samples": 193,
+        "estimated_churn_probability": 0.29533678756476683
+      },
+      {
+        "node_id": 23,
+        "training_samples": 609,
+        "estimated_churn_probability": 0.1510673234811166
+      },
+      {
+        "node_id": 24,
+        "training_samples": 1695,
+        "estimated_churn_probability": 0.5504424778761062,
+        "split": {
+          "transformed_feature": "numeric__TotalCharges",
+          "source_feature": "TotalCharges",
+          "category": null,
+          "threshold": 1150.6000366210938,
+          "left_node": 25,
+          "right_node": 28,
+          "units": "USD",
+          "left_condition": "TotalCharges ≤ 1150.6",
+          "right_condition": "TotalCharges > 1150.6"
+        }
+      },
+      {
+        "node_id": 25,
+        "training_samples": 760,
+        "estimated_churn_probability": 0.7092105263157895,
+        "split": {
+          "transformed_feature": "numeric__TotalCharges",
+          "source_feature": "TotalCharges",
+          "category": null,
+          "threshold": 120.0,
+          "left_node": 26,
+          "right_node": 27,
+          "units": "USD",
+          "left_condition": "TotalCharges ≤ 120",
+          "right_condition": "TotalCharges > 120"
+        }
+      },
+      {
+        "node_id": 26,
+        "training_samples": 192,
+        "estimated_churn_probability": 0.859375
+      },
+      {
+        "node_id": 27,
+        "training_samples": 568,
+        "estimated_churn_probability": 0.6584507042253521
+      },
+      {
+        "node_id": 28,
+        "training_samples": 935,
+        "estimated_churn_probability": 0.4213903743315508,
+        "split": {
+          "transformed_feature": "categorical__PaymentMethod_Electronic check",
+          "source_feature": "PaymentMethod",
+          "category": "Electronic check",
+          "threshold": 0.5,
+          "left_node": 29,
+          "right_node": 30,
+          "units": null,
+          "left_condition": "PaymentMethod ≠ Electronic check",
+          "right_condition": "PaymentMethod = Electronic check"
+        }
+      },
+      {
+        "node_id": 29,
+        "training_samples": 411,
+        "estimated_churn_probability": 0.340632603406326
+      },
+      {
+        "node_id": 30,
+        "training_samples": 524,
+        "estimated_churn_probability": 0.4847328244274809
+      }
+    ],
+    "leaves": [
+      {
+        "node_id": 4,
+        "training_samples": 631,
+        "estimated_churn_probability": 0.042789223454833596,
+        "path": [
+          "Contract ≠ Month-to-month",
+          "MonthlyCharges ≤ 93.675",
+          "Contract ≠ Two year",
+          "StreamingMovies ≠ Yes"
+        ]
+      },
+      {
+        "node_id": 5,
+        "training_samples": 234,
+        "estimated_churn_probability": 0.1282051282051282,
+        "path": [
+          "Contract ≠ Month-to-month",
+          "MonthlyCharges ≤ 93.675",
+          "Contract ≠ Two year",
+          "StreamingMovies = Yes"
+        ]
+      },
+      {
+        "node_id": 7,
+        "training_samples": 965,
+        "estimated_churn_probability": 0.010362694300518135,
+        "path": [
+          "Contract ≠ Month-to-month",
+          "MonthlyCharges ≤ 93.675",
+          "Contract = Two year",
+          "PaymentMethod ≠ Electronic check"
+        ]
+      },
+      {
+        "node_id": 8,
+        "training_samples": 76,
+        "estimated_churn_probability": 0.05263157894736842,
+        "path": [
+          "Contract ≠ Month-to-month",
+          "MonthlyCharges ≤ 93.675",
+          "Contract = Two year",
+          "PaymentMethod = Electronic check"
+        ]
+      },
+      {
+        "node_id": 11,
+        "training_samples": 224,
+        "estimated_churn_probability": 0.11607142857142858,
+        "path": [
+          "Contract ≠ Month-to-month",
+          "MonthlyCharges > 93.675",
+          "Contract ≠ One year",
+          "TotalCharges ≤ 7755.6"
+        ]
+      },
+      {
+        "node_id": 12,
+        "training_samples": 93,
+        "estimated_churn_probability": 0.0,
+        "path": [
+          "Contract ≠ Month-to-month",
+          "MonthlyCharges > 93.675",
+          "Contract ≠ One year",
+          "TotalCharges > 7755.6"
+        ]
+      },
+      {
+        "node_id": 14,
+        "training_samples": 234,
+        "estimated_churn_probability": 0.25213675213675213,
+        "path": [
+          "Contract ≠ Month-to-month",
+          "MonthlyCharges > 93.675",
+          "Contract = One year",
+          "Dependents ≠ Yes"
+        ]
+      },
+      {
+        "node_id": 15,
+        "training_samples": 83,
+        "estimated_churn_probability": 0.12048192771084337,
+        "path": [
+          "Contract ≠ Month-to-month",
+          "MonthlyCharges > 93.675",
+          "Contract = One year",
+          "Dependents = Yes"
+        ]
+      },
+      {
+        "node_id": 19,
+        "training_samples": 286,
+        "estimated_churn_probability": 0.2867132867132867,
+        "path": [
+          "Contract = Month-to-month",
+          "InternetService ≠ Fiber optic",
+          "tenure ≤ 5.5",
+          "TechSupport ≠ No"
+        ]
+      },
+      {
+        "node_id": 20,
+        "training_samples": 302,
+        "estimated_churn_probability": 0.5463576158940397,
+        "path": [
+          "Contract = Month-to-month",
+          "InternetService ≠ Fiber optic",
+          "tenure ≤ 5.5",
+          "TechSupport = No"
+        ]
+      },
+      {
+        "node_id": 22,
+        "training_samples": 193,
+        "estimated_churn_probability": 0.29533678756476683,
+        "path": [
+          "Contract = Month-to-month",
+          "InternetService ≠ Fiber optic",
+          "tenure > 5.5",
+          "PhoneService ≠ Yes"
+        ]
+      },
+      {
+        "node_id": 23,
+        "training_samples": 609,
+        "estimated_churn_probability": 0.1510673234811166,
+        "path": [
+          "Contract = Month-to-month",
+          "InternetService ≠ Fiber optic",
+          "tenure > 5.5",
+          "PhoneService = Yes"
+        ]
+      },
+      {
+        "node_id": 26,
+        "training_samples": 192,
+        "estimated_churn_probability": 0.859375,
+        "path": [
+          "Contract = Month-to-month",
+          "InternetService = Fiber optic",
+          "TotalCharges ≤ 1150.6",
+          "TotalCharges ≤ 120"
+        ]
+      },
+      {
+        "node_id": 27,
+        "training_samples": 568,
+        "estimated_churn_probability": 0.6584507042253521,
+        "path": [
+          "Contract = Month-to-month",
+          "InternetService = Fiber optic",
+          "TotalCharges ≤ 1150.6",
+          "TotalCharges > 120"
+        ]
+      },
+      {
+        "node_id": 29,
+        "training_samples": 411,
+        "estimated_churn_probability": 0.340632603406326,
+        "path": [
+          "Contract = Month-to-month",
+          "InternetService = Fiber optic",
+          "TotalCharges > 1150.6",
+          "PaymentMethod ≠ Electronic check"
+        ]
+      },
+      {
+        "node_id": 30,
+        "training_samples": 524,
+        "estimated_churn_probability": 0.4847328244274809,
+        "path": [
+          "Contract = Month-to-month",
+          "InternetService = Fiber optic",
+          "TotalCharges > 1150.6",
+          "PaymentMethod = Electronic check"
+        ]
+      }
+    ],
+    "highest_risk_leaf": {
+      "node_id": 26,
+      "training_samples": 192,
+      "estimated_churn_probability": 0.859375,
+      "path": [
+        "Contract = Month-to-month",
+        "InternetService = Fiber optic",
+        "TotalCharges ≤ 1150.6",
+        "TotalCharges ≤ 120"
+      ]
+    },
+    "lowest_risk_leaf": {
+      "node_id": 12,
+      "training_samples": 93,
+      "estimated_churn_probability": 0.0,
+      "path": [
+        "Contract ≠ Month-to-month",
+        "MonthlyCharges > 93.675",
+        "Contract ≠ One year",
+        "TotalCharges > 7755.6"
+      ]
+    },
+    "transformed_importance": [
+      {
+        "transformed_feature": "numeric__tenure",
+        "source_feature": "tenure",
+        "category": null,
+        "importance": 0.056371533904136295
+      },
+      {
+        "transformed_feature": "numeric__MonthlyCharges",
+        "source_feature": "MonthlyCharges",
+        "category": null,
+        "importance": 0.01825714306298907
+      },
+      {
+        "transformed_feature": "numeric__TotalCharges",
+        "source_feature": "TotalCharges",
+        "category": null,
+        "importance": 0.12535025715857057
+      },
+      {
+        "transformed_feature": "categorical__gender_Female",
+        "source_feature": "gender",
+        "category": "Female",
+        "importance": 0.0
+      },
+      {
+        "transformed_feature": "categorical__gender_Male",
+        "source_feature": "gender",
+        "category": "Male",
+        "importance": 0.0
+      },
+      {
+        "transformed_feature": "categorical__SeniorCitizen_0",
+        "source_feature": "SeniorCitizen",
+        "category": "0",
+        "importance": 0.0
+      },
+      {
+        "transformed_feature": "categorical__SeniorCitizen_1",
+        "source_feature": "SeniorCitizen",
+        "category": "1",
+        "importance": 0.0
+      },
+      {
+        "transformed_feature": "categorical__Partner_No",
+        "source_feature": "Partner",
+        "category": "No",
+        "importance": 0.0
+      },
+      {
+        "transformed_feature": "categorical__Partner_Yes",
+        "source_feature": "Partner",
+        "category": "Yes",
+        "importance": 0.0
+      },
+      {
+        "transformed_feature": "categorical__Dependents_No",
+        "source_feature": "Dependents",
+        "category": "No",
+        "importance": 0.0
+      },
+      {
+        "transformed_feature": "categorical__Dependents_Yes",
+        "source_feature": "Dependents",
+        "category": "Yes",
+        "importance": 0.0032147820604269523
+      },
+      {
+        "transformed_feature": "categorical__PhoneService_No",
+        "source_feature": "PhoneService",
+        "category": "No",
+        "importance": 0.0
+      },
+      {
+        "transformed_feature": "categorical__PhoneService_Yes",
+        "source_feature": "PhoneService",
+        "category": "Yes",
+        "importance": 0.009234052991590115
+      },
+      {
+        "transformed_feature": "categorical__MultipleLines_No",
+        "source_feature": "MultipleLines",
+        "category": "No",
+        "importance": 0.0
+      },
+      {
+        "transformed_feature": "categorical__MultipleLines_No phone service",
+        "source_feature": "MultipleLines",
+        "category": "No phone service",
+        "importance": 0.0
+      },
+      {
+        "transformed_feature": "categorical__MultipleLines_Yes",
+        "source_feature": "MultipleLines",
+        "category": "Yes",
+        "importance": 0.0
+      },
+      {
+        "transformed_feature": "categorical__InternetService_DSL",
+        "source_feature": "InternetService",
+        "category": "DSL",
+        "importance": 0.0
+      },
+      {
+        "transformed_feature": "categorical__InternetService_Fiber optic",
+        "source_feature": "InternetService",
+        "category": "Fiber optic",
+        "importance": 0.16302962092935483
+      },
+      {
+        "transformed_feature": "categorical__InternetService_No",
+        "source_feature": "InternetService",
+        "category": "No",
+        "importance": 0.0
+      },
+      {
+        "transformed_feature": "categorical__OnlineSecurity_No",
+        "source_feature": "OnlineSecurity",
+        "category": "No",
+        "importance": 0.0
+      },
+      {
+        "transformed_feature": "categorical__OnlineSecurity_No internet service",
+        "source_feature": "OnlineSecurity",
+        "category": "No internet service",
+        "importance": 0.0
+      },
+      {
+        "transformed_feature": "categorical__OnlineSecurity_Yes",
+        "source_feature": "OnlineSecurity",
+        "category": "Yes",
+        "importance": 0.0
+      },
+      {
+        "transformed_feature": "categorical__OnlineBackup_No",
+        "source_feature": "OnlineBackup",
+        "category": "No",
+        "importance": 0.0
+      },
+      {
+        "transformed_feature": "categorical__OnlineBackup_No internet service",
+        "source_feature": "OnlineBackup",
+        "category": "No internet service",
+        "importance": 0.0
+      },
+      {
+        "transformed_feature": "categorical__OnlineBackup_Yes",
+        "source_feature": "OnlineBackup",
+        "category": "Yes",
+        "importance": 0.0
+      },
+      {
+        "transformed_feature": "categorical__DeviceProtection_No",
+        "source_feature": "DeviceProtection",
+        "category": "No",
+        "importance": 0.0
+      },
+      {
+        "transformed_feature": "categorical__DeviceProtection_No internet service",
+        "source_feature": "DeviceProtection",
+        "category": "No internet service",
+        "importance": 0.0
+      },
+      {
+        "transformed_feature": "categorical__DeviceProtection_Yes",
+        "source_feature": "DeviceProtection",
+        "category": "Yes",
+        "importance": 0.0
+      },
+      {
+        "transformed_feature": "categorical__TechSupport_No",
+        "source_feature": "TechSupport",
+        "category": "No",
+        "importance": 0.029977583792003472
+      },
+      {
+        "transformed_feature": "categorical__TechSupport_No internet service",
+        "source_feature": "TechSupport",
+        "category": "No internet service",
+        "importance": 0.0
+      },
+      {
+        "transformed_feature": "categorical__TechSupport_Yes",
+        "source_feature": "TechSupport",
+        "category": "Yes",
+        "importance": 0.0
+      },
+      {
+        "transformed_feature": "categorical__StreamingTV_No",
+        "source_feature": "StreamingTV",
+        "category": "No",
+        "importance": 0.0
+      },
+      {
+        "transformed_feature": "categorical__StreamingTV_No internet service",
+        "source_feature": "StreamingTV",
+        "category": "No internet service",
+        "importance": 0.0
+      },
+      {
+        "transformed_feature": "categorical__StreamingTV_Yes",
+        "source_feature": "StreamingTV",
+        "category": "Yes",
+        "importance": 0.0
+      },
+      {
+        "transformed_feature": "categorical__StreamingMovies_No",
+        "source_feature": "StreamingMovies",
+        "category": "No",
+        "importance": 0.0
+      },
+      {
+        "transformed_feature": "categorical__StreamingMovies_No internet service",
+        "source_feature": "StreamingMovies",
+        "category": "No internet service",
+        "importance": 0.0
+      },
+      {
+        "transformed_feature": "categorical__StreamingMovies_Yes",
+        "source_feature": "StreamingMovies",
+        "category": "Yes",
+        "importance": 0.0037700741510556554
+      },
+      {
+        "transformed_feature": "categorical__Contract_Month-to-month",
+        "source_feature": "Contract",
+        "category": "Month-to-month",
+        "importance": 0.5631724764346681
+      },
+      {
+        "transformed_feature": "categorical__Contract_One year",
+        "source_feature": "Contract",
+        "category": "One year",
+        "importance": 0.008828581802360527
+      },
+      {
+        "transformed_feature": "categorical__Contract_Two year",
+        "source_feature": "Contract",
+        "category": "Two year",
+        "importance": 0.003933999282439962
+      },
+      {
+        "transformed_feature": "categorical__PaperlessBilling_No",
+        "source_feature": "PaperlessBilling",
+        "category": "No",
+        "importance": 0.0
+      },
+      {
+        "transformed_feature": "categorical__PaperlessBilling_Yes",
+        "source_feature": "PaperlessBilling",
+        "category": "Yes",
+        "importance": 0.0
+      },
+      {
+        "transformed_feature": "categorical__PaymentMethod_Bank transfer (automatic)",
+        "source_feature": "PaymentMethod",
+        "category": "Bank transfer (automatic)",
+        "importance": 0.0
+      },
+      {
+        "transformed_feature": "categorical__PaymentMethod_Credit card (automatic)",
+        "source_feature": "PaymentMethod",
+        "category": "Credit card (automatic)",
+        "importance": 0.0
+      },
+      {
+        "transformed_feature": "categorical__PaymentMethod_Electronic check",
+        "source_feature": "PaymentMethod",
+        "category": "Electronic check",
+        "importance": 0.014859894430404478
+      },
+      {
+        "transformed_feature": "categorical__PaymentMethod_Mailed check",
+        "source_feature": "PaymentMethod",
+        "category": "Mailed check",
+        "importance": 0.0
+      }
+    ],
+    "aggregated_importance": {
+      "Contract": 0.5759350575194686,
+      "InternetService": 0.16302962092935483,
+      "TotalCharges": 0.12535025715857057,
+      "tenure": 0.056371533904136295,
+      "TechSupport": 0.029977583792003472,
+      "MonthlyCharges": 0.01825714306298907,
+      "PaymentMethod": 0.014859894430404478,
+      "PhoneService": 0.009234052991590115,
+      "StreamingMovies": 0.0037700741510556554,
+      "Dependents": 0.0032147820604269523,
+      "gender": 0.0,
+      "SeniorCitizen": 0.0,
+      "Partner": 0.0,
+      "MultipleLines": 0.0,
+      "OnlineSecurity": 0.0,
+      "OnlineBackup": 0.0,
+      "DeviceProtection": 0.0,
+      "StreamingTV": 0.0,
+      "PaperlessBilling": 0.0
+    }
+  },
+  "interpretation_notes": [
+    "Coefficients and rules describe predictive associations. Intervention effectiveness requires intervention data.",
+    "Numerical scaling is fitted after median imputation; tenure and both charge features may be correlated.",
+    "Categorical contrasts replace one fitted category with another within the same feature, holding other inputs constant.",
+    "Tree numeric splits use original units after median imputation. Categorical split conditions refer to encoded category membership.",
+    "Leaf probabilities are training-leaf churn frequencies. Impurity importance has no direction and may favor features with more possible splits."
+  ],
+  "figures": {
+    "logistic_coefficients": {
+      "png": "logistic_coefficients.png",
+      "pdf": "logistic_coefficients.pdf"
+    },
+    "categorical_odds_ratios": {
+      "png": "categorical_odds_ratios.png",
+      "pdf": "categorical_odds_ratios.pdf"
+    },
+    "fitted_decision_tree": {
+      "png": "fitted_decision_tree.png",
+      "pdf": "fitted_decision_tree.pdf"
+    },
+    "tree_feature_importance": {
+      "png": "tree_feature_importance.png",
+      "pdf": "tree_feature_importance.pdf"
+    }
+  }
+}

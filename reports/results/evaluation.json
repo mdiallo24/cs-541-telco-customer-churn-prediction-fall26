@@ -1,0 +1,382 @@
+{
+  "held_out": {
+    "customers": 1407,
+    "churners": 374,
+    "non_churners": 1033
+  },
+  "outreach": {
+    "realized": {
+      "logistic_regression": {
+        "customers_selected": 281,
+        "churners_identified": 184,
+        "non_churners_selected": 97,
+        "recall": 0.4919786096256685,
+        "precision": 0.6548042704626335,
+        "contacted_fraction": 0.19971570717839374,
+        "lift": 2.4633946752431157,
+        "cutoff": {
+          "score": 0.5440886214743464,
+          "customers_tied": 1,
+          "tied_customers_selected": 1
+        }
+      },
+      "decision_tree": {
+        "customers_selected": 281,
+        "churners_identified": 171,
+        "non_churners_selected": 110,
+        "recall": 0.4572192513368984,
+        "precision": 0.608540925266904,
+        "contacted_fraction": 0.19971570717839374,
+        "lift": 2.289350486231374,
+        "cutoff": {
+          "score": 0.4847328244274809,
+          "customers_tied": 126,
+          "tied_customers_selected": 10
+        }
+      },
+      "contract_rule": {
+        "customers_selected": 281,
+        "churners_identified": 116,
+        "non_churners_selected": 165,
+        "recall": 0.31016042780748665,
+        "precision": 0.4128113879003559,
+        "contacted_fraction": 0.19971570717839374,
+        "lift": 1.5530096865663123,
+        "cutoff": {
+          "score": 1.0,
+          "customers_tied": 790,
+          "tied_customers_selected": 281
+        }
+      },
+      "seeded_random": {
+        "customers_selected": 281,
+        "churners_identified": 68,
+        "non_churners_selected": 213,
+        "recall": 0.18181818181818182,
+        "precision": 0.24199288256227758,
+        "contacted_fraction": 0.19971570717839374,
+        "lift": 0.9103849886768037
+      }
+    },
+    "theoretical_random": {
+      "customers_selected": 281,
+      "expected_churners_identified": 74.69367448471925,
+      "expected_non_churners_selected": 206.30632551528072,
+      "expected_recall": 0.19971570717839374,
+      "expected_precision": 0.2658137882018479,
+      "contacted_fraction": 0.19971570717839374,
+      "expected_lift": 1.0
+    },
+    "theoretical_maximum_recall": 0.7513368983957219
+  },
+  "default_classification": {
+    "logistic_regression": {
+      "accuracy": 0.7967306325515281,
+      "precision": 0.6317365269461078,
+      "recall": 0.5641711229946524,
+      "f1": 0.596045197740113,
+      "false_positive_rate": 0.11907066795740562,
+      "contacts": 334,
+      "confusion_matrix": [
+        [
+          910,
+          123
+        ],
+        [
+          163,
+          211
+        ]
+      ],
+      "roc_auc": 0.8348833417024294
+    },
+    "decision_tree": {
+      "accuracy": 0.7803837953091685,
+      "precision": 0.6199261992619927,
+      "recall": 0.44919786096256686,
+      "f1": 0.5209302325581395,
+      "false_positive_rate": 0.09970958373668926,
+      "contacts": 271,
+      "confusion_matrix": [
+        [
+          930,
+          103
+        ],
+        [
+          206,
+          168
+        ]
+      ],
+      "roc_auc": 0.821396586444135
+    },
+    "majority_class": {
+      "accuracy": 0.7341862117981521,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "false_positive_rate": 0.0,
+      "contacts": 0,
+      "confusion_matrix": [
+        [
+          1033,
+          0
+        ],
+        [
+          374,
+          0
+        ]
+      ],
+      "roc_auc": 0.5
+    }
+  },
+  "frozen_thresholds": {
+    "logistic_regression": {
+      "threshold": 0.34852921657401836,
+      "accuracy": 0.767590618336887,
+      "precision": 0.5476673427991886,
+      "recall": 0.7219251336898396,
+      "f1": 0.6228373702422145,
+      "false_positive_rate": 0.2158760890609874,
+      "contacts": 493,
+      "confusion_matrix": [
+        [
+          810,
+          223
+        ],
+        [
+          104,
+          270
+        ]
+      ]
+    },
+    "decision_tree": {
+      "threshold": 0.33933933933933935,
+      "accuracy": 0.7540867093105899,
+      "precision": 0.5277777777777778,
+      "recall": 0.7112299465240641,
+      "f1": 0.6059225512528473,
+      "false_positive_rate": 0.23039690222652467,
+      "contacts": 504,
+      "confusion_matrix": [
+        [
+          795,
+          238
+        ],
+        [
+          108,
+          266
+        ]
+      ]
+    }
+  },
+  "calibration": {
+    "logistic_regression": {
+      "brier_score": 0.14065533760877688,
+      "bins": [
+        {
+          "lower": 0.0,
+          "upper": 0.1,
+          "count": 523,
+          "mean_probability": 0.03200223955711871,
+          "observed_churn_rate": 0.04397705544933078
+        },
+        {
+          "lower": 0.1,
+          "upper": 0.2,
+          "count": 177,
+          "mean_probability": 0.1509116908145953,
+          "observed_churn_rate": 0.15819209039548024
+        },
+        {
+          "lower": 0.2,
+          "upper": 0.3,
+          "count": 148,
+          "mean_probability": 0.24880304417307383,
+          "observed_churn_rate": 0.2635135135135135
+        },
+        {
+          "lower": 0.3,
+          "upper": 0.4,
+          "count": 112,
+          "mean_probability": 0.34420551962239015,
+          "observed_churn_rate": 0.26785714285714285
+        },
+        {
+          "lower": 0.4,
+          "upper": 0.5,
+          "count": 113,
+          "mean_probability": 0.44994685507290816,
+          "observed_churn_rate": 0.3805309734513274
+        },
+        {
+          "lower": 0.5,
+          "upper": 0.6,
+          "count": 115,
+          "mean_probability": 0.549893899651994,
+          "observed_churn_rate": 0.5391304347826087
+        },
+        {
+          "lower": 0.6,
+          "upper": 0.7,
+          "count": 131,
+          "mean_probability": 0.6500065206562153,
+          "observed_churn_rate": 0.6183206106870229
+        },
+        {
+          "lower": 0.7,
+          "upper": 0.8,
+          "count": 78,
+          "mean_probability": 0.7381797058568825,
+          "observed_churn_rate": 0.7692307692307693
+        },
+        {
+          "lower": 0.8,
+          "upper": 0.9,
+          "count": 10,
+          "mean_probability": 0.8213698038910957,
+          "observed_churn_rate": 0.8
+        }
+      ]
+    },
+    "decision_tree": {
+      "brier_score": 0.1433491545454569,
+      "bins": [
+        {
+          "lower": 0.0,
+          "upper": 0.1,
+          "count": 428,
+          "mean_probability": 0.02118092134066416,
+          "observed_churn_rate": 0.03271028037383177
+        },
+        {
+          "lower": 0.1,
+          "upper": 0.2,
+          "count": 290,
+          "mean_probability": 0.13809553360244237,
+          "observed_churn_rate": 0.14482758620689656
+        },
+        {
+          "lower": 0.2,
+          "upper": 0.3,
+          "count": 185,
+          "mean_probability": 0.27857799826711743,
+          "observed_churn_rate": 0.2810810810810811
+        },
+        {
+          "lower": 0.3,
+          "upper": 0.4,
+          "count": 107,
+          "mean_probability": 0.340632603406326,
+          "observed_churn_rate": 0.308411214953271
+        },
+        {
+          "lower": 0.4,
+          "upper": 0.5,
+          "count": 126,
+          "mean_probability": 0.4847328244274811,
+          "observed_churn_rate": 0.5158730158730159
+        },
+        {
+          "lower": 0.5,
+          "upper": 0.6,
+          "count": 71,
+          "mean_probability": 0.5463576158940396,
+          "observed_churn_rate": 0.5211267605633803
+        },
+        {
+          "lower": 0.6,
+          "upper": 0.7,
+          "count": 154,
+          "mean_probability": 0.6584507042253521,
+          "observed_churn_rate": 0.5844155844155844
+        },
+        {
+          "lower": 0.8,
+          "upper": 0.9,
+          "count": 46,
+          "mean_probability": 0.859375,
+          "observed_churn_rate": 0.8913043478260869
+        }
+      ]
+    }
+  },
+  "training_artifacts": {
+    "training_report": "training_cv.json",
+    "training_report_sha256": "0efb67e050d2173c69087891a27d27b79a907b543195b955e4cf09fab4b4e7f0",
+    "model_bundle": "churn_training_96bb132910064f4bb06e8d473124f296.joblib",
+    "model_bundle_sha256": "a8f7539d0f420a5f237672180aa5c99fed128c9452e24356aa232084207b590b",
+    "selected_params": {
+      "logistic_regression": {
+        "model__C": 100.0
+      },
+      "decision_tree": {
+        "model__max_depth": 4,
+        "model__min_samples_leaf": 25
+      }
+    }
+  },
+  "experiment": {
+    "cleaning_policy": "Exclude records with blank TotalCharges after validation and before splitting.",
+    "test_size": 0.2,
+    "random_state": 42,
+    "cv_folds": 5,
+    "positive_class": 1,
+    "selection_metric": "mean CV Recall@20%",
+    "selection_tie_policy": "First candidate in GridSearchCV order among exact ties.",
+    "outreach_budget": 0.2,
+    "outreach_tie_seed": 42,
+    "oof_false_alert_cap": 0.2,
+    "python_version": "3.11.9",
+    "scikit_learn_version": "1.9.1",
+    "dependency_versions": {
+      "numpy": "2.4.6",
+      "pandas": "3.1.2",
+      "scipy": "1.17.1",
+      "joblib": "1.6.0"
+    },
+    "dataset_sha256": "88be4b93fbe0cc83421af1c503794c97c342eca914c1576db7c276e61d61358a",
+    "cleaned_records": 7032,
+    "training_records": 5625,
+    "test_records": 1407,
+    "matplotlib_version": "3.11.2",
+    "calibration_bin_edges": [
+      0.0,
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9,
+      1.0
+    ],
+    "calibration_bin_rule": "Left-inclusive, right-exclusive, with 1.0 included in the final bin.",
+    "confusion_matrix_labels": [
+      0,
+      1
+    ]
+  },
+  "figures": {
+    "outreach_recall": {
+      "png": "outreach_recall.png",
+      "pdf": "outreach_recall.pdf"
+    },
+    "cumulative_gains": {
+      "png": "cumulative_gains.png",
+      "pdf": "cumulative_gains.pdf"
+    },
+    "roc_curves": {
+      "png": "roc_curves.png",
+      "pdf": "roc_curves.pdf"
+    },
+    "confusion_matrices": {
+      "png": "confusion_matrices.png",
+      "pdf": "confusion_matrices.pdf"
+    },
+    "calibration_curves": {
+      "png": "calibration_curves.png",
+      "pdf": "calibration_curves.pdf"
+    }
+  }
+}

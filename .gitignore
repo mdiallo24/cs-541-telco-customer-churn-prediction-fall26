@@ -65,6 +65,8 @@ htmlcov/
 *.swp
 *.swo
 *~
+# Microsoft Office temporary owner files
+~$*
 
 # Editor and operating-system files
 .idea/
